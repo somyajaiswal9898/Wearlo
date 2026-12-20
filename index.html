@@ -1734,7 +1734,7 @@
     let lastError = null;
     for (let attempt = 1; attempt <= WEARLO_SYNC_RETRIES; attempt++) {
       try {
-        const rows = await fetchSheetRows();
+        let rows; try { const live = await fetch('/api/products', { cache: 'no-store' }); if (!live.ok) throw new Error('Live API unavailable'); const payload = await live.json(); if (!Array.isArray(payload.products)) throw new Error('Invalid live catalogue'); rows = payload.products; } catch (apiError) { console.warn('WEARLO live storage unavailable; trying original Sheet:', apiError); rows = await fetchSheetRows(); }
         const products = [];
         const seen = new Set();
         rows.forEach((row, index) => {
