@@ -206,7 +206,6 @@
           <button onclick="navigateTo('brands'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Brands</button>
           <button onclick="navigateTo('showroom'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition flex items-center justify-between">
             <span>3D Showroom</span>
-            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-obsidian text-white">Prototype</span>
           </button>
           <button onclick="navigateTo('contact'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Contact Us</button>
           <button onclick="navigateTo('wishlist'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Wishlist</button>
@@ -402,260 +401,8 @@
     const formatINR = (num) => '₹' + Number(num).toLocaleString('en-IN');
 
     // ---------- DEMO PRODUCT CATALOG (Wired to AFFILIATE_LINKS) ----------
-    const PRODUCTS = [
-      {
-        id: 'p1',
-        name: AFFILIATE_LINKS.p1.name,
-        brand: AFFILIATE_LINKS.p1.brand,
-        category: AFFILIATE_LINKS.p1.category,
-        subCategory: 'Oversized T-shirts',
-        rackType: 'Tees',
-        style: 'Streetwear',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p1.price,
-        originalPrice: 1499,
-        retailer: 'Bonkers Corner (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p1.image,
-        description: '240 GSM combed cotton dropped-shoulder silhouette crafted for effortless daily streetwear layering. Clean matte finish with ribbed neckline.',
-        url: AFFILIATE_LINKS.p1.link
-      },
-      {
-        id: 'p2',
-        name: AFFILIATE_LINKS.p2.name,
-        brand: AFFILIATE_LINKS.p2.brand,
-        category: AFFILIATE_LINKS.p2.category,
-        subCategory: 'Baggy Jeans',
-        rackType: 'Bottoms',
-        style: 'Streetwear',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p2.price,
-        originalPrice: 2999,
-        retailer: 'Myntra (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p2.image,
-        description: 'Wide-leg woven cargo trousers in warm stone beige with utility flap pockets and adjustable hem toggles.',
-        url: AFFILIATE_LINKS.p2.link
-      },
-      {
-        id: 'p3',
-        name: AFFILIATE_LINKS.p3.name,
-        brand: AFFILIATE_LINKS.p3.brand,
-        category: AFFILIATE_LINKS.p3.category,
-        subCategory: 'Sneakers',
-        rackType: 'All',
-        style: 'Streetwear',
-        color: 'White',
-        price: AFFILIATE_LINKS.p3.price,
-        originalPrice: 4999,
-        retailer: 'Comet Store (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p3.image,
-        description: 'Retro court-inspired silhouette featuring crisp off-white leather panels, cushioned midsole, and neutral suede accents.',
-        url: AFFILIATE_LINKS.p3.link
-      },
-      {
-        id: 'p4',
-        name: AFFILIATE_LINKS.p4.name,
-        brand: AFFILIATE_LINKS.p4.brand,
-        category: AFFILIATE_LINKS.p4.category,
-        subCategory: 'Shirts',
-        rackType: 'Tees',
-        style: 'Old Money',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p4.price,
-        originalPrice: 3590,
-        retailer: 'Zara (Demo)',
-        isNew: false,
-        trending: true,
-        image: AFFILIATE_LINKS.p4.image,
-        description: 'Breathable European-cut linen blend shirt in understated sand beige. Tailored for sunlit brunches and Old Money summer looks.',
-        url: AFFILIATE_LINKS.p4.link
-      },
-      {
-        id: 'p5',
-        name: AFFILIATE_LINKS.p5.name,
-        brand: AFFILIATE_LINKS.p5.brand,
-        category: AFFILIATE_LINKS.p5.category,
-        subCategory: 'Trousers',
-        rackType: 'Bottoms',
-        style: 'Old Money',
-        color: 'White',
-        price: AFFILIATE_LINKS.p5.price,
-        originalPrice: 2499,
-        retailer: 'Snitch (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p5.image,
-        description: 'Crisp high-waisted tailored trousers with double front pleats. Pairs seamlessly with linen shirts or fitted polos.',
-        url: AFFILIATE_LINKS.p5.link
-      },
-      {
-        id: 'p6',
-        name: AFFILIATE_LINKS.p6.name,
-        brand: AFFILIATE_LINKS.p6.brand,
-        category: AFFILIATE_LINKS.p6.category,
-        subCategory: 'Watches',
-        rackType: 'All',
-        style: 'Old Money',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p6.price,
-        originalPrice: 4499,
-        retailer: 'Amazon India (Demo)',
-        isNew: false,
-        trending: true,
-        image: AFFILIATE_LINKS.p6.image,
-        description: 'Clean 38mm sunray dial framed in brushed stainless steel with a slim leather strap for understated elegance.',
-        url: AFFILIATE_LINKS.p6.link
-      },
-      {
-        id: 'p7',
-        name: AFFILIATE_LINKS.p7.name,
-        brand: AFFILIATE_LINKS.p7.brand,
-        category: AFFILIATE_LINKS.p7.category,
-        subCategory: 'Hoodies',
-        rackType: 'Hoodies',
-        style: 'Streetwear',
-        color: 'Grey',
-        price: AFFILIATE_LINKS.p7.price,
-        originalPrice: 2799,
-        retailer: 'Urban Monkey (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p7.image,
-        description: '360 GSM brushed fleece hoodie in washed charcoal grey. Double-lined hood with no-drawstring architectural finish.',
-        url: AFFILIATE_LINKS.p7.link
-      },
-      {
-        id: 'p8',
-        name: AFFILIATE_LINKS.p8.name,
-        brand: AFFILIATE_LINKS.p8.brand,
-        category: AFFILIATE_LINKS.p8.category,
-        subCategory: 'Jackets',
-        rackType: 'Jackets',
-        style: 'Korean',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p8.price,
-        originalPrice: 5990,
-        retailer: 'Zara (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p8.image,
-        description: 'Seoul-inspired cropped matte bomber jacket with clean concealed zipper and structured sleeves.',
-        url: AFFILIATE_LINKS.p8.link
-      },
-      {
-        id: 'p9',
-        name: AFFILIATE_LINKS.p9.name,
-        brand: AFFILIATE_LINKS.p9.brand,
-        category: AFFILIATE_LINKS.p9.category,
-        subCategory: 'Hoodies',
-        rackType: 'Hoodies',
-        style: 'Minimalist',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p9.price,
-        originalPrice: 2990,
-        retailer: 'Uniqlo (Demo)',
-        isNew: false,
-        trending: false,
-        image: AFFILIATE_LINKS.p9.image,
-        description: 'Ultra-soft fine gauge knitwear in neutral oatmeal. Designed for clean monochrome and Korean-inspired layering.',
-        url: AFFILIATE_LINKS.p9.link
-      },
-      {
-        id: 'p10',
-        name: AFFILIATE_LINKS.p10.name,
-        brand: AFFILIATE_LINKS.p10.brand,
-        category: AFFILIATE_LINKS.p10.category,
-        subCategory: 'Baggy Jeans',
-        rackType: 'Bottoms',
-        style: 'Casual',
-        color: 'Grey',
-        price: AFFILIATE_LINKS.p10.price,
-        originalPrice: 3999,
-        retailer: 'Ajio (Demo)',
-        isNew: false,
-        trending: true,
-        image: AFFILIATE_LINKS.p10.image,
-        description: 'Authentic loose-fit vintage wash denim with stacked ankle drape. Built for everyday campus and street fits.',
-        url: AFFILIATE_LINKS.p10.link
-      },
-      {
-        id: 'p11',
-        name: AFFILIATE_LINKS.p11.name,
-        brand: AFFILIATE_LINKS.p11.brand,
-        category: AFFILIATE_LINKS.p11.category,
-        subCategory: 'Sunglasses',
-        rackType: 'All',
-        style: 'Streetwear',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p11.price,
-        originalPrice: 1499,
-        retailer: 'Urban Monkey (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p11.image,
-        description: 'Sleek 90s rectangular silhouette with UV400 smoked lenses and crisp matte acetate frame.',
-        url: AFFILIATE_LINKS.p11.link
-      },
-      {
-        id: 'p12',
-        name: AFFILIATE_LINKS.p12.name,
-        brand: AFFILIATE_LINKS.p12.brand,
-        category: AFFILIATE_LINKS.p12.category,
-        subCategory: 'Caps',
-        rackType: 'All',
-        style: 'Casual',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p12.price,
-        originalPrice: 999,
-        retailer: 'Myntra (Demo)',
-        isNew: false,
-        trending: false,
-        image: AFFILIATE_LINKS.p12.image,
-        description: 'Unstructured 6-panel cotton twill cap with tonal curved brim and metal buckle strap.',
-        url: AFFILIATE_LINKS.p12.link
-      },
-      {
-        id: 'p13',
-        name: AFFILIATE_LINKS.p13.name,
-        brand: AFFILIATE_LINKS.p13.brand,
-        category: AFFILIATE_LINKS.p13.category,
-        subCategory: 'Boots',
-        rackType: 'All',
-        style: 'Smart Casual',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p13.price,
-        originalPrice: 6990,
-        retailer: 'Zara (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p13.image,
-        description: 'Elevated neutral suede Chelsea boots with elastic side gussets and clean stacked sole.',
-        url: AFFILIATE_LINKS.p13.link
-      },
-      {
-        id: 'p14',
-        name: AFFILIATE_LINKS.p14.name,
-        brand: AFFILIATE_LINKS.p14.brand,
-        category: AFFILIATE_LINKS.p14.category,
-        subCategory: 'Bags',
-        rackType: 'All',
-        style: 'Korean',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p14.price,
-        originalPrice: 2499,
-        retailer: 'H&M (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p14.image,
-        description: 'Clean architectural faux-leather tote with detachable shoulder strap for effortless Seoul minimalist styling.',
-        url: AFFILIATE_LINKS.p14.link
-      }
-    ];
+    // Live catalogue is loaded from Google Sheets; cached products are restored before first render.
+    const PRODUCTS = [];
     PRODUCTS.length = 0;
     
 
@@ -714,7 +461,7 @@
       }
     ];
 
-    // ---------- BRANDS DIRECTORY (Demo — No Official Partnership Claimed) ----------
+    // ---------- BRANDS DIRECTORY (Independent directory; no partnership implied) ----------
     const BRANDS = [
       {
         name: 'Bonkers Corner',
@@ -1080,7 +827,7 @@
                 ${BRANDS.slice(0, 6).map(b => `
                   <button onclick="navigateTo('explore', { brand: '${b.name}', category: 'All', style: 'All' })" class="font-serif text-xl sm:text-2xl text-neutral-400 hover:text-obsidian transition">${b.name}</button>
                 `).join('')}
-              </div>
+              </div>` : `<div class="rounded-2xl border border-white/15 bg-white/5 p-8 text-center text-sm text-neutral-300">Your live T-shirt collection will appear here as soon as the catalogue sync completes.</div>`}
             </div>
           </section>
 
@@ -1706,8 +1453,8 @@
 
     // ---------- VIEW: INTERACTIVE 3D SHOWROOM ----------
     function renderShowroom() {
-      const teeItems = PRODUCTS.filter(p => p.rackType === 'Tees' || p.subCategory.toLowerCase().includes('t-shirt') || p.subCategory.toLowerCase().includes('shirt'));
-      const displayTees = teeItems.length ? teeItems : PRODUCTS.slice(0, 5);
+      const teeItems = PRODUCTS.filter(p => p.rackType === 'Tees' || String(p.subCategory || '').toLowerCase().includes('t-shirt') || String(p.subCategory || '').toLowerCase().includes('shirt'));
+      const displayTees = teeItems;
 
       return `
         <div class="view-enter relative bg-[#0B0B0D] text-white min-h-[85vh] overflow-hidden py-10 sm:py-14">
@@ -1744,7 +1491,7 @@
               <div class="h-2 w-full rounded-full bg-gradient-to-r from-neutral-800 via-[#E8E2D9] to-neutral-800 shadow-[0_8px_28px_rgba(232,226,217,0.28)]"></div>
 
               <!-- Hanging T-Shirts Row -->
-              <div id="showroom-stage" class="showroom-stage flex gap-10 sm:gap-14 overflow-x-auto no-scrollbar pb-16 pt-2 px-4 sm:px-10 snap-x" onpointerdown="showroomPointerDown(event)" onpointermove="showroomPointerMove(event)" onpointerup="showroomPointerUp(event)" onpointercancel="showroomPointerUp(event)" onwheel="showroomWheel(event)">
+              ${displayTees.length ? `<div id="showroom-stage" class="showroom-stage flex gap-10 sm:gap-14 overflow-x-auto no-scrollbar pb-16 pt-2 px-4 sm:px-10 snap-x" onpointerdown="showroomPointerDown(event)" onpointermove="showroomPointerMove(event)" onpointerup="showroomPointerUp(event)" onpointercancel="showroomPointerUp(event)" onwheel="showroomWheel(event)">
                 ${displayTees.map(p => `
                   <button type="button" onclick="openShowroomProduct('${p.id}', event)" class="hanger-card snap-center shrink-0 w-52 sm:w-64 cursor-pointer group flex flex-col items-center text-left">
                     <!-- Metal Hook -->
