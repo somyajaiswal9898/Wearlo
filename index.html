@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WEARLO — Discover Your Style. Find Your Fit.</title>
+  <title>WEARLO — T-Shirts & Jeans</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Playfair Display (Editorial) + Inter (Clean UI) -->
+  <!-- Google Fonts: Playfair Display & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -35,14 +35,11 @@
   </script>
 
   <style>
-    /* Editorial smooth transitions & custom utilities */
     body {
       background-color: #FAFAFA;
       color: #0A0A0A;
       font-family: 'Inter', sans-serif;
-      overflow-x: hidden;
     }
-
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -50,1842 +47,186 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-
-    /* Subtle page fade-in animation */
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .view-enter {
-      animation: fadeInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Pulsing editorial hotspot dot */
-    @keyframes hotspotPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75); }
-      70% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
-    }
-    .hotspot-dot {
-      animation: hotspotPulse 2.2s infinite;
-    }
-
-    /* 3D Showroom Prototype Perspective Rack */
-    .showroom-stage {
-      perspective: 1400px;
-    }
-    .hanger-card {
-      transform-style: preserve-3d;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-    }
-    .hanger-card:hover {
-      box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Graceful image fallback styling */
-    .img-fallback {
-      background: linear-gradient(135deg, #E8E2D9 0%, #D4CCC0 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #525252;
-    }
   </style>
 </head>
-<body class="antialiased selection:bg-obsidian selection:text-white">
+<body class="antialiased selection:bg-beige selection:text-obsidian">
 
-  <!-- ==================== STICKY TOP NAVIGATION ==================== -->
-  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-borderlight">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Left: Mobile Menu Button + Logo -->
-      <div class="flex items-center gap-3">
-        <button id="mobile-menu-btn" aria-label="Open menu" class="lg:hidden p-2 -ml-2 rounded-full hover:bg-beige-light transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
-          </svg>
-        </button>
-        <button onclick="navigateTo('home')" class="flex items-center gap-2 group text-left">
-          <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-obsidian">WEARLO</span>
-          <span class="hidden sm:inline-block w-1.5 h-1.5 rounded-full bg-obsidian mb-0.5"></span>
-        </button>
-      </div>
-
-      <!-- Center: Desktop Navigation -->
-      <nav class="hidden lg:flex items-center gap-7 text-xs font-medium uppercase tracking-[0.14em] text-muted">
-        <button data-nav="home" onclick="navigateTo('home')" class="nav-link hover:text-obsidian transition py-1">Home</button>
-        <button data-nav="explore" onclick="navigateTo('explore')" class="nav-link hover:text-obsidian transition py-1">Explore</button>
-        <button data-nav="looks" onclick="navigateTo('looks')" class="nav-link hover:text-obsidian transition py-1">Shop the Look</button>
-        <button data-nav="categories" onclick="navigateTo('categories')" class="nav-link hover:text-obsidian transition py-1">Categories</button>
-        <button data-nav="brands" onclick="navigateTo('brands')" class="nav-link hover:text-obsidian transition py-1">Brands</button>
-        <button data-nav="showroom" onclick="navigateTo('showroom')" class="nav-link hover:text-obsidian transition py-1 flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-          3D Showroom
-        </button>
-        <button data-nav="contact" onclick="navigateTo('contact')" class="nav-link hover:text-obsidian transition py-1">Contact Us</button>
+  <!-- Navbar -->
+  <header class="sticky top-0 z-50 bg-offwhite/90 backdrop-blur-md border-b border-borderlight">
+    <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="#" class="font-serif text-2xl font-bold tracking-tight">WEARLO</a>
+      <nav class="flex items-center gap-6 text-sm font-medium">
+        <a href="#collection" class="hover:text-muted transition">Collection</a>
+        <a href="#disclosure" class="hover:text-muted transition hidden sm:inline">Disclosure</a>
       </nav>
-
-      <!-- Right: Search + Wishlist + Login Icons -->
-      <div class="flex items-center gap-1 sm:gap-2">
-        <button onclick="toggleSearchOverlay()" aria-label="Search" class="p-2.5 rounded-full hover:bg-beige-light transition">
-      <!-- Right: Search + Wishlist Icons -->
-      <div class="flex items-center gap-1 sm:gap-2">
-        <button onclick="toggleSearchOverlay()" aria-label="Search" class="p-2.5 rounded-full hover:bg-beige-light transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
-          </svg>
-        </button>
-        <button onclick="navigateTo('wishlist')" aria-label="Wishlist" class="relative p-2.5 rounded-full hover:bg-beige-light transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-          </svg>
-          <span id="wishlist-badge" class="hidden absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-obsidian text-white text-[10px] font-semibold flex items-center justify-center">0</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Always-Visible Top Sub-Navigation Bar (Home | Shop the Look | Trending Now | 3D Showroom) -->
-    <div class="border-t border-borderlight/70 bg-white/95 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-start sm:justify-center gap-6 sm:gap-10 overflow-x-auto no-scrollbar h-11 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-        <button data-nav="home" onclick="navigateTo('home')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Home</button>
-        <button data-nav="looks" onclick="navigateTo('looks')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Shop the Look</button>
-        <button data-nav="trending" onclick="navigateTo('trending')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Trending Now</button>
-        <button data-nav="showroom" onclick="navigateTo('showroom')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-          3D Showroom
-        </button>
-      </div>
-    </div>
-
-    <!-- Quick Search Overlay Bar -->
-    <div id="search-overlay" class="hidden border-t border-borderlight bg-white">
-      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
-        <svg class="w-4 h-4 text-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
-        </svg>
-        <input id="quick-search-input" type="text" placeholder="Search oversized tees, sneakers, Old Money, Zara, Snitch..." class="w-full text-sm bg-transparent outline-none placeholder:text-muted/70" />
-        <button onclick="executeQuickSearch()" class="px-4 py-1.5 rounded-full bg-obsidian text-white text-xs font-medium tracking-wide hover:bg-neutral-800 transition shrink-0">Search</button>
-        <button onclick="toggleSearchOverlay(false)" aria-label="Close search" class="p-1.5 text-muted hover:text-obsidian">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
     </div>
   </header>
 
-  <!-- ==================== MOBILE SLIDE-OUT DRAWER ==================== -->
-  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden">
-    <div onclick="toggleMobileDrawer(false)" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
-    <aside class="relative w-72 max-w-[82vw] h-full bg-white flex flex-col justify-between p-6 shadow-2xl">
+  <!-- Hero Section -->
+  <section class="bg-beige-light border-b border-borderlight">
+    <div class="max-w-6xl mx-auto px-5 py-16 md:py-24 text-center">
+      <p class="text-xs uppercase tracking-[0.25em] text-muted mb-4">Curated Essentials</p>
+      <h1 class="font-serif text-4xl md:text-6xl font-semibold tracking-tight leading-tight mb-5">
+        Everyday T-Shirts &amp; Jeans.
+      </h1>
+      <p class="text-muted max-w-xl mx-auto text-sm md:text-base mb-8">
+        Handpicked fits, heavyweight cotton tees, and clean denim essentials. Discover your style and shop directly from trusted stores.
+      </p>
+      <a href="#collection" class="inline-block bg-obsidian text-offwhite text-sm font-medium px-8 py-3.5 rounded-full hover:bg-neutral-800 transition">
+        Explore Collection
+      </a>
+    </div>
+  </section>
+
+  <!-- Filter & Product Grid -->
+  <main id="collection" class="max-w-6xl mx-auto px-5 py-14 md:py-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
       <div>
-        <div class="flex items-center justify-between mb-8">
-          <span class="font-serif text-2xl font-bold tracking-tight">WEARLO</span>
-          <button onclick="toggleMobileDrawer(false)" class="p-2 -mr-2 rounded-full hover:bg-beige-light">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <p class="text-[10px] uppercase tracking-[0.2em] text-muted mb-4">Navigation</p>
-        <div class="flex flex-col space-y-1">
-          <button onclick="navigateTo('home'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Home</button>
-          <button onclick="navigateTo('explore'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Explore</button>
-          <button onclick="navigateTo('looks'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Shop the Look</button>
-          <button onclick="navigateTo('categories'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Categories</button>
-          <button onclick="navigateTo('brands'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Brands</button>
-          <button onclick="navigateTo('showroom'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition flex items-center justify-between">
-            <span>3D Showroom</span>
-            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-obsidian text-white">Prototype</span>
-          </button>
-          <button onclick="navigateTo('contact'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Contact Us</button>
-          <button onclick="navigateTo('wishlist'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Wishlist</button>
-          <button id="mobile-login-btn" onclick="openLoginModal(); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Login / Account</button>
-        </div>
+        <h2 class="font-serif text-3xl font-semibold">The Edit</h2>
+        <p class="text-sm text-muted mt-1">Filter by category to find your next staple.</p>
       </div>
-      <div class="border-t border-borderlight pt-4">
-        <p class="text-[11px] font-serif italic text-muted">"Discover your style. Find your fit."</p>
-        <p class="text-[10px] text-muted mt-1">MVP Preview • Demo Data Only</p>
-      </div>
-    </aside>
-  </div>
 
-  <!-- ==================== MAIN DYNAMIC VIEW CONTAINER ==================== -->
-  <main id="app-root" class="min-h-screen"></main>
+      <!-- Filter Buttons -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-filter="all" class="filter-btn bg-obsidian text-offwhite text-xs font-medium px-5 py-2.5 rounded-full transition">
+          All
+        </button>
+        <button data-filter="tshirts" class="filter-btn bg-white border border-borderlight text-obsidian text-xs font-medium px-5 py-2.5 rounded-full hover:border-obsidian transition">
+          T-Shirts
+        </button>
+        <button data-filter="jeans" class="filter-btn bg-white border border-borderlight text-obsidian text-xs font-medium px-5 py-2.5 rounded-full hover:border-obsidian transition">
+          Jeans
+        </button>
+      </div>
+    </div>
 
-  <!-- ==================== EDITORIAL FOOTER ==================== -->
-  <footer class="bg-obsidian text-white mt-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/15">
-        <div class="md:col-span-2">
-          <h2 class="font-serif text-3xl font-bold tracking-tight">WEARLO</h2>
-          <p class="text-xs uppercase tracking-[0.22em] text-neutral-400 mt-2">Discover your style. Find your fit.</p>
-          <p class="text-sm text-neutral-400 mt-4 max-w-md leading-relaxed">
-            India's curated multi-brand fashion discovery platform. Explore streetwear, old money, minimalist, and Korean-inspired fits across brands without opening 10 different tabs.
-          </p>
-        </div>
-        <div>
-          <h3 class="text-xs uppercase tracking-[0.18em] text-neutral-400 mb-4">Platform</h3>
-          <ul class="space-y-2.5 text-sm text-neutral-300">
-            <li><button onclick="navigateTo('explore')" class="hover:text-white transition">Explore Catalog</button></li>
-            <li><button onclick="navigateTo('looks')" class="hover:text-white transition">Shop the Look</button></li>
-            <li><button onclick="navigateTo('categories')" class="hover:text-white transition">Categories</button></li>
-            <li><button onclick="navigateTo('brands')" class="hover:text-white transition">Brand Directory</button></li>
-            <li><button onclick="navigateTo('showroom')" class="hover:text-white transition">3D Showroom Prototype</button></li>
-            <li><button onclick="navigateTo('contact')" class="hover:text-white transition">Contact Us</button></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="text-xs uppercase tracking-[0.18em] text-neutral-400 mb-4">Transparency</h3>
-          <p class="text-xs text-neutral-400 leading-relaxed">
-            <strong class="text-neutral-200">Affiliate Disclosure:</strong> WEARLO participates in affiliate marketing programs and may earn a small commission on purchases made through links on this site, at no extra cost to you.
-          </p>
-        </div>
-      </div>
-      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-        <p>© 2026 WEARLO. Built for Indian Gen Z fashion discovery.</p>
-        <p>MVP v1.0 • Black / White / Beige Editorial System</p>
-      </div>
+    <!-- Product Cards Container -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+      <p class="text-center text-muted col-span-full py-10">Loading collection...</p>
+    </div>
+  </main>
+
+  <!-- Affiliate Disclosure & Footer -->
+  <footer id="disclosure" class="border-t border-borderlight bg-beige-light">
+    <div class="max-w-6xl mx-auto px-5 py-12 text-center">
+      <p class="font-serif text-xl font-semibold mb-2">WEARLO</p>
+      <p class="text-xs text-muted max-w-lg mx-auto leading-relaxed mb-4">
+        <strong>Affiliate Disclosure:</strong> Some links on WEARLO are affiliate links. When you buy through these links, we may earn a small commission at no extra cost to you.
+      </p>
+      <p class="text-xs text-muted">&copy; 2026 WEARLO. All rights reserved.</p>
     </div>
   </footer>
 
-  <!-- ==================== PRODUCT DETAIL MODAL ==================== -->
-  <div id="product-modal" class="fixed inset-0 z-50 hidden">
-    <div onclick="closeProductModal()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
-    <div class="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
-      <div id="product-modal-content" class="pointer-events-auto relative w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl"></div>
-    </div>
-  </div>
-
-  <!-- ==================== LOGIN / ACCOUNT MODAL ==================== -->
-  <div id="login-modal" class="fixed inset-0 z-50 hidden">
-    <div onclick="closeLoginModal()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
-    <div class="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
-      <div id="login-modal-content" class="pointer-events-auto relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl"></div>
-    </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-3 rounded-full bg-obsidian text-white text-xs font-medium tracking-wide shadow-xl flex items-center gap-2">
-    <span id="toast-text">Saved to wishlist</span>
-  </div>
-
-  <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
   <script>
-    // =========================================================================
-    //  WEARLO — CENTRALIZED AFFILIATE LINKS CONFIGURATION
-    // =========================================================================
-    //  HOW TO UPDATE WITH YOUR REAL AFFILIATE LINKS:
-    //  1. Go to EarnKaro, Cuelinks, Amazon Associates, Myntra, Ajio, etc.
-    //  2. Generate your tracked affiliate link for a product.
-    //  3. Paste it into the `link:` field below for the matching product ID.
-    //  4. Optionally update `brand`, `price` (in INR), `image`, `name`,
-    //     and `category`. You do NOT need to touch any HTML or UI code!
-    // =========================================================================
-    const AFFILIATE_LINKS = {
-      p1: {
-        name: 'Heavyweight Boxy Oversized Tee',
-        brand: 'Bonkers Corner',
-        category: 'Clothing',
-        price: 899,
-        image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-bonkers-tee'
-      },
-      p2: {
-        name: 'Relaxed Pleated Baggy Cargo',
-        brand: 'H&M India',
-        category: 'Clothing',
-        price: 2299,
-        image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-hm-cargo'
-      },
-      p3: {
-        name: 'Vintage Leather Low-Top Sneakers',
-        brand: 'Comet',
-        category: 'Footwear',
-        price: 4299,
-        image: 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-comet-sneakers'
-      },
-      p4: {
-        name: 'Linen Blend Relaxed Collar Shirt',
-        brand: 'Zara India',
-        category: 'Clothing',
-        price: 2990,
-        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-zara-linen'
-      },
-      p5: {
-        name: 'Tailored Wide-Leg Pleat Trousers',
-        brand: 'Snitch',
-        category: 'Clothing',
-        price: 1799,
-        image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-snitch-trousers'
-      },
-      p6: {
-        name: 'Minimalist Brushed Steel Watch',
-        brand: 'Titan Minimal',
-        category: 'Accessories',
-        price: 3499,
-        image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-titan-watch'
-      },
-      p7: {
-        name: 'Essential Fleece Drop-Shoulder Hoodie',
-        brand: 'Urban Monkey',
-        category: 'Clothing',
-        price: 1999,
-        image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-urban-hoodie'
-      },
-      p8: {
-        name: 'Cropped Structured Bomber Jacket',
-        brand: 'Zara India',
-        category: 'Clothing',
-        price: 4990,
-        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-zara-bomber'
-      },
-      p9: {
-        name: 'Knit Mock-Neck Minimal Sweater',
-        brand: 'Uniqlo India',
-        category: 'Clothing',
-        price: 2490,
-        image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-uniqlo-knit'
-      },
-      p10: {
-        name: 'Washed Charcoal Baggy Denim',
-        brand: 'Levi’s India',
-        category: 'Clothing',
-        price: 3199,
-        image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-levis-baggy'
-      },
-      p11: {
-        name: 'Acetate Rectangular Sunglasses',
-        brand: 'Urban Monkey',
-        category: 'Accessories',
-        price: 999,
-        image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-um-shades'
-      },
-      p12: {
-        name: 'Classic Embroidered Dad Cap',
-        brand: 'Bonkers Corner',
-        category: 'Accessories',
-        price: 699,
-        image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-bonkers-cap'
-      },
-      p13: {
-        name: 'Chelsea Suede Minimal Boots',
-        brand: 'Zara India',
-        category: 'Footwear',
-        price: 5990,
-        image: 'https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-zara-boots'
-      },
-      p14: {
-        name: 'Structured Leather Crossbody Tote',
-        brand: 'H&M India',
-        category: 'Accessories',
-        price: 1899,
-        image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-hm-bag'
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1aHx8sCRVdINNQgck5cINmDQJMCD3F_NyZqh10vkRDWE/gviz/tq?tqx=out:csv&sheet=Products";
+
+    const grid = document.getElementById("product-grid");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    let PRODUCTS = [];
+
+    function parseCSVRow(row) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < row.length; i++) {
+        const char = row[i];
+        if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
       }
-    };
-
-    // ---------- UTILITY: Format INR ----------
-    const formatINR = (num) => '₹' + Number(num).toLocaleString('en-IN');
-
-    // ---------- DEMO PRODUCT CATALOG (Wired to AFFILIATE_LINKS) ----------
-    const PRODUCTS = [
-      {
-        id: 'p1',
-        name: AFFILIATE_LINKS.p1.name,
-        brand: AFFILIATE_LINKS.p1.brand,
-        category: AFFILIATE_LINKS.p1.category,
-        subCategory: 'Oversized T-shirts',
-        rackType: 'Tees',
-        style: 'Streetwear',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p1.price,
-        originalPrice: 1499,
-        retailer: 'Bonkers Corner (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p1.image,
-        description: '240 GSM combed cotton dropped-shoulder silhouette crafted for effortless daily streetwear layering. Clean matte finish with ribbed neckline.',
-        url: AFFILIATE_LINKS.p1.link
-      },
-      {
-        id: 'p2',
-        name: AFFILIATE_LINKS.p2.name,
-        brand: AFFILIATE_LINKS.p2.brand,
-        category: AFFILIATE_LINKS.p2.category,
-        subCategory: 'Baggy Jeans',
-        rackType: 'Bottoms',
-        style: 'Streetwear',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p2.price,
-        originalPrice: 2999,
-        retailer: 'Myntra (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p2.image,
-        description: 'Wide-leg woven cargo trousers in warm stone beige with utility flap pockets and adjustable hem toggles.',
-        url: AFFILIATE_LINKS.p2.link
-      },
-      {
-        id: 'p3',
-        name: AFFILIATE_LINKS.p3.name,
-        brand: AFFILIATE_LINKS.p3.brand,
-        category: AFFILIATE_LINKS.p3.category,
-        subCategory: 'Sneakers',
-        rackType: 'All',
-        style: 'Streetwear',
-        color: 'White',
-        price: AFFILIATE_LINKS.p3.price,
-        originalPrice: 4999,
-        retailer: 'Comet Store (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p3.image,
-        description: 'Retro court-inspired silhouette featuring crisp off-white leather panels, cushioned midsole, and neutral suede accents.',
-        url: AFFILIATE_LINKS.p3.link
-      },
-      {
-        id: 'p4',
-        name: AFFILIATE_LINKS.p4.name,
-        brand: AFFILIATE_LINKS.p4.brand,
-        category: AFFILIATE_LINKS.p4.category,
-        subCategory: 'Shirts',
-        rackType: 'Tees',
-        style: 'Old Money',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p4.price,
-        originalPrice: 3590,
-        retailer: 'Zara (Demo)',
-        isNew: false,
-        trending: true,
-        image: AFFILIATE_LINKS.p4.image,
-        description: 'Breathable European-cut linen blend shirt in understated sand beige. Tailored for sunlit brunches and Old Money summer looks.',
-        url: AFFILIATE_LINKS.p4.link
-      },
-      {
-        id: 'p5',
-        name: AFFILIATE_LINKS.p5.name,
-        brand: AFFILIATE_LINKS.p5.brand,
-        category: AFFILIATE_LINKS.p5.category,
-        subCategory: 'Trousers',
-        rackType: 'Bottoms',
-        style: 'Old Money',
-        color: 'White',
-        price: AFFILIATE_LINKS.p5.price,
-        originalPrice: 2499,
-        retailer: 'Snitch (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p5.image,
-        description: 'Crisp high-waisted tailored trousers with double front pleats. Pairs seamlessly with linen shirts or fitted polos.',
-        url: AFFILIATE_LINKS.p5.link
-      },
-      {
-        id: 'p6',
-        name: AFFILIATE_LINKS.p6.name,
-        brand: AFFILIATE_LINKS.p6.brand,
-        category: AFFILIATE_LINKS.p6.category,
-        subCategory: 'Watches',
-        rackType: 'All',
-        style: 'Old Money',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p6.price,
-        originalPrice: 4499,
-        retailer: 'Amazon India (Demo)',
-        isNew: false,
-        trending: true,
-        image: AFFILIATE_LINKS.p6.image,
-        description: 'Clean 38mm sunray dial framed in brushed stainless steel with a slim leather strap for understated elegance.',
-        url: AFFILIATE_LINKS.p6.link
-      },
-      {
-        id: 'p7',
-        name: AFFILIATE_LINKS.p7.name,
-        brand: AFFILIATE_LINKS.p7.brand,
-        category: AFFILIATE_LINKS.p7.category,
-        subCategory: 'Hoodies',
-        rackType: 'Hoodies',
-        style: 'Streetwear',
-        color: 'Grey',
-        price: AFFILIATE_LINKS.p7.price,
-        originalPrice: 2799,
-        retailer: 'Urban Monkey (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p7.image,
-        description: '360 GSM brushed fleece hoodie in washed charcoal grey. Double-lined hood with no-drawstring architectural finish.',
-        url: AFFILIATE_LINKS.p7.link
-      },
-      {
-        id: 'p8',
-        name: AFFILIATE_LINKS.p8.name,
-        brand: AFFILIATE_LINKS.p8.brand,
-        category: AFFILIATE_LINKS.p8.category,
-        subCategory: 'Jackets',
-        rackType: 'Jackets',
-        style: 'Korean',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p8.price,
-        originalPrice: 5990,
-        retailer: 'Zara (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p8.image,
-        description: 'Seoul-inspired cropped matte bomber jacket with clean concealed zipper and structured sleeves.',
-        url: AFFILIATE_LINKS.p8.link
-      },
-      {
-        id: 'p9',
-        name: AFFILIATE_LINKS.p9.name,
-        brand: AFFILIATE_LINKS.p9.brand,
-        category: AFFILIATE_LINKS.p9.category,
-        subCategory: 'Hoodies',
-        rackType: 'Hoodies',
-        style: 'Minimalist',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p9.price,
-        originalPrice: 2990,
-        retailer: 'Uniqlo (Demo)',
-        isNew: false,
-        trending: false,
-        image: AFFILIATE_LINKS.p9.image,
-        description: 'Ultra-soft fine gauge knitwear in neutral oatmeal. Designed for clean monochrome and Korean-inspired layering.',
-        url: AFFILIATE_LINKS.p9.link
-      },
-      {
-        id: 'p10',
-        name: AFFILIATE_LINKS.p10.name,
-        brand: AFFILIATE_LINKS.p10.brand,
-        category: AFFILIATE_LINKS.p10.category,
-        subCategory: 'Baggy Jeans',
-        rackType: 'Bottoms',
-        style: 'Casual',
-        color: 'Grey',
-        price: AFFILIATE_LINKS.p10.price,
-        originalPrice: 3999,
-        retailer: 'Ajio (Demo)',
-        isNew: false,
-        trending: true,
-        image: AFFILIATE_LINKS.p10.image,
-        description: 'Authentic loose-fit vintage wash denim with stacked ankle drape. Built for everyday campus and street fits.',
-        url: AFFILIATE_LINKS.p10.link
-      },
-      {
-        id: 'p11',
-        name: AFFILIATE_LINKS.p11.name,
-        brand: AFFILIATE_LINKS.p11.brand,
-        category: AFFILIATE_LINKS.p11.category,
-        subCategory: 'Sunglasses',
-        rackType: 'All',
-        style: 'Streetwear',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p11.price,
-        originalPrice: 1499,
-        retailer: 'Urban Monkey (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p11.image,
-        description: 'Sleek 90s rectangular silhouette with UV400 smoked lenses and crisp matte acetate frame.',
-        url: AFFILIATE_LINKS.p11.link
-      },
-      {
-        id: 'p12',
-        name: AFFILIATE_LINKS.p12.name,
-        brand: AFFILIATE_LINKS.p12.brand,
-        category: AFFILIATE_LINKS.p12.category,
-        subCategory: 'Caps',
-        rackType: 'All',
-        style: 'Casual',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p12.price,
-        originalPrice: 999,
-        retailer: 'Myntra (Demo)',
-        isNew: false,
-        trending: false,
-        image: AFFILIATE_LINKS.p12.image,
-        description: 'Unstructured 6-panel cotton twill cap with tonal curved brim and metal buckle strap.',
-        url: AFFILIATE_LINKS.p12.link
-      },
-      {
-        id: 'p13',
-        name: AFFILIATE_LINKS.p13.name,
-        brand: AFFILIATE_LINKS.p13.brand,
-        category: AFFILIATE_LINKS.p13.category,
-        subCategory: 'Boots',
-        rackType: 'All',
-        style: 'Smart Casual',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p13.price,
-        originalPrice: 6990,
-        retailer: 'Zara (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p13.image,
-        description: 'Elevated neutral suede Chelsea boots with elastic side gussets and clean stacked sole.',
-        url: AFFILIATE_LINKS.p13.link
-      },
-      {
-        id: 'p14',
-        name: AFFILIATE_LINKS.p14.name,
-        brand: AFFILIATE_LINKS.p14.brand,
-        category: AFFILIATE_LINKS.p14.category,
-        subCategory: 'Bags',
-        rackType: 'All',
-        style: 'Korean',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p14.price,
-        originalPrice: 2499,
-        retailer: 'H&M (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p14.image,
-        description: 'Clean architectural faux-leather tote with detachable shoulder strap for effortless Seoul minimalist styling.',
-        url: AFFILIATE_LINKS.p14.link
-      }
-    ];
-
-    // ---------- SHOP THE LOOK: 4 Curated Outfits ----------
-    const LOOKS = [
-      {
-        id: 'l1',
-        title: 'Mumbai Streetwear',
-        style: 'Streetwear',
-        subtitle: 'Heavyweight layers built for Bandra nights & weekend drops.',
-        image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=80',
-        items: [
-          { productId: 'p1', x: 52, y: 36 },
-          { productId: 'p2', x: 48, y: 64 },
-          { productId: 'p3', x: 56, y: 88 },
-          { productId: 'p11', x: 50, y: 18 },
-        ]
-      },
-      {
-        id: 'l2',
-        title: 'Old Money Summer',
-        style: 'Old Money',
-        subtitle: 'Breathable linen tones, tailored pleats, and quiet luxury.',
-        image: 'https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=1000&q=80',
-        items: [
-          { productId: 'p4', x: 50, y: 38 },
-          { productId: 'p5', x: 49, y: 68 },
-          { productId: 'p6', x: 64, y: 52 },
-        ]
-      },
-      {
-        id: 'l3',
-        title: 'Seoul Minimalist',
-        style: 'Korean',
-        subtitle: 'Clean cropped outerwear, monochrome knitwear, and structured accessories.',
-        image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1000&q=80',
-        items: [
-          { productId: 'p8', x: 48, y: 34 },
-          { productId: 'p9', x: 54, y: 46 },
-          { productId: 'p14', x: 68, y: 58 },
-          { productId: 'p13', x: 52, y: 88 },
-        ]
-      },
-      {
-        id: 'l4',
-        title: 'Everyday Campus Casual',
-        style: 'Casual',
-        subtitle: 'Comfort-first washed denim, fleece hoodie, and timeless cap.',
-        image: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1000&q=80',
-        items: [
-          { productId: 'p7', x: 50, y: 38 },
-          { productId: 'p10', x: 48, y: 68 },
-          { productId: 'p12', x: 52, y: 16 },
-          { productId: 'p3', x: 54, y: 90 },
-        ]
-      }
-    ];
-
-    // ---------- BRANDS DIRECTORY (Demo — No Official Partnership Claimed) ----------
-    const BRANDS = [
-      {
-        name: 'Bonkers Corner',
-        origin: 'India',
-        tags: ['Streetwear', 'Oversized', 'Affordable'],
-        desc: 'Homegrown Indian streetwear label known for heavyweight oversized tees, graphic drops, and relaxed daily staples.'
-      },
-      {
-        name: 'Urban Monkey',
-        origin: 'India',
-        tags: ['Streetwear', 'Accessories', 'Caps'],
-        desc: 'Independent skate-inspired brand specializing in caps, eyewear, and minimal streetwear silhouettes.'
-      },
-      {
-        name: 'Comet',
-        origin: 'India',
-        tags: ['Sneakers', 'Footwear', 'Gen Z'],
-        desc: 'Emerging Indian sneaker brand blending retro court aesthetics with clean neutral colorways.'
-      },
-      {
-        name: 'Snitch',
-        origin: 'India',
-        tags: ['Old Money', 'Smart Casual', 'Shirts'],
-        desc: 'Fast-growing contemporary menswear brand offering tailored trousers, textured shirts, and modern essentials.'
-      },
-      {
-        name: 'Zara India',
-        origin: 'Global',
-        tags: ['Editorial', 'Minimalist', 'Korean'],
-        desc: 'Runway-inspired contemporary tailoring, structured outerwear, and clean neutral wardrobe staples.'
-      },
-      {
-        name: 'H&M India',
-        origin: 'Global',
-        tags: ['Casual', 'Basics', 'Streetwear'],
-        desc: 'Accessible everyday wardrobe pieces, relaxed cargos, and versatile seasonal layering essentials.'
-      },
-      {
-        name: 'Uniqlo India',
-        origin: 'Global',
-        tags: ['Minimalist', 'Knitwear', 'Basics'],
-        desc: 'Japanese functional minimalism celebrated for quality fabrics, boxy fits, and timeless neutral palettes.'
-      },
-      {
-        name: 'Levi’s India',
-        origin: 'Global',
-        tags: ['Denim', 'Casual', 'Classic'],
-        desc: 'Iconic denim heritage adapted for modern baggy, loose, and vintage-washed silhouettes.'
-      }
-    ];
-
-    // ---------- CATEGORIES DIRECTORY ----------
-    const CATEGORY_GROUPS = [
-      {
-        title: 'Clothing',
-        filterCategory: 'Clothing',
-        image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80',
-        sub: ['T-shirts', 'Oversized T-shirts', 'Shirts', 'Hoodies', 'Jackets', 'Jeans', 'Baggy Jeans', 'Trousers']
-      },
-      {
-        title: 'Footwear',
-        filterCategory: 'Footwear',
-        image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80',
-        sub: ['Sneakers', 'Casual Shoes', 'Boots']
-      },
-      {
-        title: 'Accessories',
-        filterCategory: 'Accessories',
-        image: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=80',
-        sub: ['Watches', 'Sunglasses', 'Caps', 'Bags', 'Belts']
-      }
-    ];
-
-    // ---------- APP STATE ----------
-    const state = {
-      view: 'home',
-      filterContext: 'trending', // 'looks' or 'trending'
-      selectedLookId: null,
-      lookStyleFilter: 'All',
-      lookFilters: {
-        search: '',
-        maxPrice: 20000,
-        sort: 'default'
-      },
-      trendingFilters: {
-        search: '',
-        category: 'All',
-        style: 'All',
-        maxPrice: 10000,
-        sort: 'default'
-      },
-      activeHotspotId: null,
-      lookSelectedItems: {}, // { productId: boolean }
-      showroomFilter: 'All',
-      exploreFilters: {
-        search: '',
-        category: 'All',
-        style: 'All',
-        brand: 'All',
-        maxPrice: 10000,
-        sort: 'default'
-      },
-      wishlistProducts: JSON.parse(localStorage.getItem('wearlo_wishlist_products') || '[]'),
-      wishlistLooks: JSON.parse(localStorage.getItem('wearlo_wishlist_looks') || '[]'),
-      user: JSON.parse(localStorage.getItem('wearlo_user') || 'null')
-    };
-
-    // ---------- HELPERS ----------
-    function saveWishlist() {
-      localStorage.setItem('wearlo_wishlist_products', JSON.stringify(state.wishlistProducts));
-      localStorage.setItem('wearlo_wishlist_looks', JSON.stringify(state.wishlistLooks));
-      updateWishlistBadge();
+      result.push(current.trim());
+      return result;
     }
 
-    function updateWishlistBadge() {
-      const total = state.wishlistProducts.length + state.wishlistLooks.length;
-      const badge = document.getElementById('wishlist-badge');
-      if (!badge) return;
-      if (total > 0) {
-        badge.textContent = total;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
+    async function loadProductsFromSheet() {
+      try {
+        const res = await fetch(SHEET_CSV_URL);
+        const csvText = await res.text();
+        const rows = csvText.split(/\r?\n/).filter(r => r.trim() !== "");
+
+        PRODUCTS = [];
+        for (const row of rows) {
+          const cols = parseCSVRow(row);
+          const name = cols[1] || "";
+          const categoryRaw = (cols[2] || "").toLowerCase();
+          const price = cols[3] || "";
+          const image = cols[4] || "";
+          const link = cols[5] || "#";
+
+          if (!name || name === "Product Name" || (!categoryRaw.includes("t-shirt") && !categoryRaw.includes("jean"))) {
+            continue;
+          }
+
+          PRODUCTS.push({
+            name,
+            category: categoryRaw.includes("jean") ? "jeans" : "tshirts",
+            tag: categoryRaw.includes("jean") ? "Jeans" : "T-Shirt",
+            price,
+            image,
+            link: link || "#"
+          });
+        }
+
+        renderProducts("all");
+      } catch (err) {
+        grid.innerHTML = `<p class="text-center text-muted col-span-full py-10">Products load nahi ho paaye. Ek baar Google Sheet ki sharing 'Anyone with the link' check karein.</p>`;
       }
     }
 
-    let toastTimer;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      const txt = document.getElementById('toast-text');
-      txt.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
+    function renderProducts(filter = "all") {
+      const filtered = filter === "all"
+        ? PRODUCTS
+        : PRODUCTS.filter(item => item.category === filter);
 
-    function toggleProductWishlist(id, e) {
-      if (e) e.stopPropagation();
-      if (state.wishlistProducts.includes(id)) {
-        state.wishlistProducts = state.wishlistProducts.filter(x => x !== id);
-        showToast('Removed from Wishlist');
-      } else {
-        state.wishlistProducts.push(id);
-        showToast('Saved to Wishlist');
-      }
-      saveWishlist();
-      if (state.view === 'wishlist' || state.view === 'explore' || state.view === 'home') {
-        renderApp();
-      }
-    }
-
-    function toggleLookWishlist(id, e) {
-      if (e) e.stopPropagation();
-      if (state.wishlistLooks.includes(id)) {
-        state.wishlistLooks = state.wishlistLooks.filter(x => x !== id);
-        showToast('Outfit removed from Wishlist');
-      } else {
-        state.wishlistLooks.push(id);
-        showToast('Outfit saved to Wishlist');
-      }
-      saveWishlist();
-      renderApp();
-    }
-
-    // ---------- NAVIGATION & DRAWERS ----------
-    function navigateTo(view, options = {}) {
-      toggleMobileDrawer(false);
-      state.view = view;
-      if (view === 'explore') {
-        if (options.category) state.exploreFilters.category = options.category;
-        if (options.style) state.exploreFilters.style = options.style;
-        if (options.brand) state.exploreFilters.brand = options.brand;
-        if (options.search !== undefined) state.exploreFilters.search = options.search;
-      }
-      if (view === 'lookDetail' && options.lookId) {
-        state.selectedLookId = options.lookId;
-        const look = LOOKS.find(l => l.id === options.lookId);
-        state.activeHotspotId = look?.items[0]?.productId || null;
-        state.lookSelectedItems = {};
-        look?.items.forEach(i => state.lookSelectedItems[i.productId] = true);
-      }
-      updateNavHighlight();
-      renderApp();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function updateNavHighlight() {
-      document.querySelectorAll('.nav-link').forEach(btn => {
-        const nav = btn.dataset.nav;
-        const active = (state.view === nav) || (state.view === 'lookDetail' && nav === 'looks');
-        btn.classList.toggle('text-obsidian', active);
-        btn.classList.toggle('border-b-2', active);
-        btn.classList.toggle('border-obsidian', active);
-      });
-    }
-
-    function toggleMobileDrawer(show) {
-      document.getElementById('mobile-drawer').classList.toggle('hidden', !show);
-    }
-
-    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileDrawer(true));
-
-    function toggleSearchOverlay(force) {
-      const overlay = document.getElementById('search-overlay');
-      const isHidden = overlay.classList.contains('hidden');
-      const shouldShow = force !== undefined ? force : isHidden;
-      overlay.classList.toggle('hidden', !shouldShow);
-      if (shouldShow) {
-        setTimeout(() => document.getElementById('quick-search-input').focus(), 50);
-      }
-    }
-
-    function executeQuickSearch() {
-      const q = document.getElementById('quick-search-input').value.trim();
-      toggleSearchOverlay(false);
-      navigateTo('explore', { search: q, category: 'All', style: 'All', brand: 'All' });
-    }
-
-    document.getElementById('quick-search-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') executeQuickSearch();
-    });
-
-    // ---------- GRACEFUL IMAGE FALLBACK ----------
-    function imgTag(src, alt, classes) {
-      return `<img src="${src}" alt="${alt}" loading="lazy" class="${classes}" onerror="this.onerror=null; this.src='https://placehold.co/800x1000/E8E2D9/525252?text=${encodeURIComponent(alt.split(' ').slice(0,2).join('+'))}';" />`;
-    }
-
-    // ---------- REUSABLE PRODUCT CARD ----------
-    function renderProductCard(p) {
-      const saved = state.wishlistProducts.includes(p.id);
-      const discount = p.originalPrice ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
-      return `
-        <article onclick="openProductModal('${p.id}')" class="group cursor-pointer flex flex-col">
-          <div class="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-beige-light border border-borderlight/70">
-            ${imgTag(p.image, p.name, 'w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out')}
-            <div class="absolute top-3 left-3 flex flex-col gap-1.5">
-              <span class="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-medium uppercase tracking-wider text-obsidian">Demo Preview</span>
-              ${discount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-obsidian text-white text-[10px] font-semibold w-fit">-${discount}%</span>` : ''}
-            </div>
-            <button onclick="toggleProductWishlist('${p.id}', event)" aria-label="Save to wishlist" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center hover:bg-white transition shadow-xs">
-              <svg class="w-4 h-4 ${saved ? 'fill-obsidian text-obsidian' : 'text-obsidian'}" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-              </svg>
-            </button>
+      grid.innerHTML = filtered.map(item => `
+        <article class="bg-white border border-borderlight rounded-2xl overflow-hidden flex flex-col group">
+          <div class="aspect-[4/5] bg-beige-light overflow-hidden">
+            <img
+              src="${item.image}"
+              alt="${item.name}"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              loading="lazy"
+            />
           </div>
-          <div class="pt-3 flex flex-col gap-0.5">
-            <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-muted">
-              <span>${p.brand}</span>
-              <span>${p.style}</span>
+          <div class="p-5 flex flex-col flex-1 justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs text-muted mb-2">
+                <span class="uppercase tracking-wider">${item.tag}</span>
+                <span class="font-medium text-obsidian">${item.price}</span>
+              </div>
+              <h3 class="font-serif text-lg font-medium leading-snug mb-4">${item.name}</h3>
             </div>
-            <h3 class="text-sm font-medium text-obsidian leading-snug line-clamp-1 group-hover:underline underline-offset-4">${p.name}</h3>
-            <div class="flex items-baseline gap-2 mt-0.5">
-              <span class="text-sm font-semibold text-obsidian">${formatINR(p.price)}</span>
-              ${p.originalPrice ? `<span class="text-xs text-muted line-through">${formatINR(p.originalPrice)}</span>` : ''}
-            </div>
+            <a
+              href="${item.link}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block text-center bg-obsidian text-offwhite text-xs font-medium uppercase tracking-wider py-3 rounded-full hover:bg-neutral-800 transition"
+            >
+              Shop Now
+            </a>
           </div>
         </article>
-      `;
+      `).join("");
     }
 
-    // ---------- VIEW 1: HOME ----------
-    function renderHome() {
-      const trending = PRODUCTS.filter(p => p.trending).slice(0, 6);
-      return `
-        <div class="view-enter">
-          <!-- Subtle MVP Disclosure Bar -->
-          <div class="bg-beige-light border-b border-borderlight px-4 py-2 text-center text-[11px] text-neutral-700 tracking-wide">
-            <span class="font-semibold uppercase tracking-wider mr-1">MVP Preview:</span>
-            Demo products &amp; prices. External links are placeholders until affiliate approval.
-          </div>
-
-          <!-- Full-Bleed Editorial Hero -->
-          <section class="relative w-full min-h-[78vh] sm:min-h-[84vh] flex items-end bg-obsidian overflow-hidden">
-            ${imgTag('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1600&q=85', 'WEARLO Editorial Campaign', 'absolute inset-0 w-full h-full object-cover opacity-70 scale-105')}
-            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15"></div>
-            <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-14 sm:pb-20 pt-24">
-              <p class="text-[11px] sm:text-xs uppercase tracking-[0.28em] text-beige mb-3">Issue 01 • Indian Multi-Brand Discovery</p>
-              <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.04] tracking-tight max-w-3xl">
-                FIND YOUR<br/><span class="italic font-normal">NEXT</span> FIT.
-              </h1>
-              <p class="text-neutral-200 text-sm sm:text-base max-w-md mt-4 leading-relaxed">
-                Discover styles. Explore brands. Define your look. Curated fashion across streetwear, old money, and minimalist aesthetics.
-              </p>
-              <div class="flex flex-wrap items-center gap-3 mt-8">
-                <button onclick="navigateTo('explore')" class="px-7 py-3.5 rounded-full bg-white text-obsidian text-xs font-semibold uppercase tracking-[0.14em] hover:bg-beige transition">
-                  Explore Collection
-                </button>
-                <button onclick="navigateTo('looks')" class="px-7 py-3.5 rounded-full border border-white/60 text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-white/10 transition backdrop-blur-xs">
-                  Shop the Look
-                </button>
-              </div>
-            </div>
-          </section>
-
-          <!-- Trending Now -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-            <div class="flex items-end justify-between mb-8 gap-4">
-              <div>
-                <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Curated Edit</p>
-                <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">Trending Now</h2>
-              </div>
-              <button onclick="navigateTo('explore')" class="text-xs font-semibold uppercase tracking-[0.14em] border-b border-obsidian pb-1 hover:text-muted hover:border-muted transition shrink-0">View All</button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              ${trending.slice(0, 4).map(renderProductCard).join('')}
-            </div>
-          </section>
-
-          <!-- Shop the Look Preview -->
-          <section class="bg-beige-light py-16 sm:py-20 border-y border-borderlight">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div class="flex items-end justify-between mb-8 gap-4">
-                <div>
-                  <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Complete Outfits</p>
-                  <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">Shop the Look</h2>
-                </div>
-                <button onclick="navigateTo('looks')" class="text-xs font-semibold uppercase tracking-[0.14em] border-b border-obsidian pb-1 hover:text-muted transition shrink-0">All Outfits</button>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                ${LOOKS.map(look => {
-                  const total = look.items.reduce((sum, i) => sum + (PRODUCTS.find(p => p.id === i.productId)?.price || 0), 0);
-                  return `
-                    <article onclick="navigateTo('lookDetail', { lookId: '${look.id}' })" class="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-borderlight/70 hover:shadow-xl transition duration-300">
-                      <div class="relative aspect-[3/4] overflow-hidden">
-                        ${imgTag(look.image, look.title, 'w-full h-full object-cover group-hover:scale-105 transition duration-500')}
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"></div>
-                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 text-[10px] font-semibold uppercase tracking-wider">${look.style}</span>
-                        <div class="absolute bottom-3 left-3 right-3 text-white">
-                          <h3 class="font-serif text-xl font-semibold">${look.title}</h3>
-                          <p class="text-[11px] text-neutral-200 mt-0.5">${look.items.length} pieces • Est. ${formatINR(total)}</p>
-                        </div>
-                      </div>
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          </section>
-
-          <!-- Shop by Category -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-            <div class="mb-8">
-              <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Browse By</p>
-              <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">Shop by Category</h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-              ${CATEGORY_GROUPS.map(cat => `
-                <div onclick="navigateTo('explore', { category: '${cat.filterCategory}', style: 'All', brand: 'All' })" class="group relative aspect-[4/3] rounded-2xl overflow-hidden cursor-pointer bg-obsidian">
-                  ${imgTag(cat.image, cat.title, 'w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500')}
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
-                  <div class="absolute bottom-5 left-5 right-5 text-white flex items-end justify-between">
-                    <div>
-                      <h3 class="font-serif text-2xl sm:text-3xl font-semibold">${cat.title}</h3>
-                      <p class="text-xs text-neutral-300 mt-1">${cat.sub.slice(0, 3).join(' • ')}</p>
-                    </div>
-                    <span class="w-9 h-9 rounded-full bg-white text-obsidian flex items-center justify-center group-hover:translate-x-1 transition">→</span>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-
-          <!-- Featured Brands Strip -->
-          <section class="border-y border-borderlight bg-white py-10">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <p class="text-center text-[10px] uppercase tracking-[0.26em] text-muted mb-6">Featured Brands (Demo Directory — No Official Partnership)</p>
-              <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-                ${BRANDS.slice(0, 6).map(b => `
-                  <button onclick="navigateTo('explore', { brand: '${b.name}', category: 'All', style: 'All' })" class="font-serif text-xl sm:text-2xl text-neutral-400 hover:text-obsidian transition">${b.name}</button>
-                `).join('')}
-              </div>
-            </div>
-          </section>
-
-          <!-- 3D Showroom Teaser Banner -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
-            <div class="relative rounded-3xl bg-obsidian text-white overflow-hidden px-6 py-14 sm:px-14 sm:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-              <div class="max-w-xl relative z-10">
-                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-beige text-[10px] font-semibold uppercase tracking-[0.2em] mb-4">Signature Prototype</span>
-                <h2 class="font-serif text-3xl sm:text-5xl font-semibold leading-tight">Step Into the Digital Showroom.</h2>
-                <p class="text-sm text-neutral-300 mt-4 leading-relaxed">
-                  Browse garments on an interactive virtual rack with CSS 3D perspective &amp; tilt inspection. Swipe through curated pieces and jump directly to retailer details.
-                </p>
-                <button onclick="navigateTo('showroom')" class="mt-7 px-7 py-3.5 rounded-full bg-beige text-obsidian text-xs font-semibold uppercase tracking-[0.14em] hover:bg-white transition">
-                  Enter 3D Showroom
-                </button>
-              </div>
-              <div class="w-full lg:w-80 aspect-[4/3] rounded-2xl overflow-hidden border border-white/15 relative z-10">
-                ${imgTag('https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=900&q=80', 'Virtual Showroom', 'w-full h-full object-cover')}
-              </div>
-            </div>
-          </section>
-
-          <!-- Curated Collections -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-            <div class="mb-8">
-              <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Aesthetics</p>
-              <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">Curated Collections</h2>
-            </div>
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              ${[
-                { name: 'Streetwear', desc: 'Oversized & graphic drops', img: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=700&q=80' },
-                { name: 'Old Money', desc: 'Linen & quiet luxury', img: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=700&q=80' },
-                { name: 'Minimalist', desc: 'Clean neutral palettes', img: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=700&q=80' },
-                { name: 'Korean', desc: 'Cropped & tailored layers', img: 'https://images.unsplash.com/photo-1516826957135-700dedea698c?auto=format&fit=crop&w=700&q=80' }
-              ].map(c => `
-                <button onclick="navigateTo('explore', { style: '${c.name}', category: 'All', brand: 'All' })" class="group text-left rounded-2xl overflow-hidden border border-borderlight bg-white hover:shadow-lg transition">
-                  <div class="aspect-square overflow-hidden">
-                    ${imgTag(c.img, c.name, 'w-full h-full object-cover group-hover:scale-105 transition duration-500')}
-                  </div>
-                  <div class="p-4">
-                    <h3 class="font-serif text-lg font-semibold">${c.name}</h3>
-                    <p class="text-xs text-muted mt-0.5">${c.desc}</p>
-                  </div>
-                </button>
-              `).join('')}
-            </div>
-          </section>
-
-          <!-- Shop Individual Items (Moved from Shop the Look) -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20 pt-4 border-t border-borderlight">
-            <div class="flex items-end justify-between mb-8 gap-4 pt-12">
-              <div>
-                <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">All Pieces From Our Outfits</p>
-                <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight">Shop Individual Items</h2>
-              </div>
-              <button onclick="navigateTo('explore')" class="text-xs font-semibold uppercase tracking-[0.14em] border-b border-obsidian pb-1 hover:text-muted transition shrink-0">View All</button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              ${[...new Set(LOOKS.flatMap(l => l.items.map(i => i.productId)))]
-                .map(id => PRODUCTS.find(p => p.id === id))
-                .filter(Boolean)
-                .map(renderProductCard)
-                .join('')}
-            </div>
-          </section>
-        </div>
-      `;
-    }
-
-    // ---------- VIEW 2: EXPLORE ----------
-    function renderExplore() {
-      const f = state.exploreFilters;
-      let list = PRODUCTS.filter(p => {
-        const q = f.search.toLowerCase();
-        const matchSearch = !q || [p.name, p.brand, p.category, p.subCategory, p.color, p.style].some(v => v.toLowerCase().includes(q));
-        const matchCat = f.category === 'All' || p.category === f.category;
-        const matchStyle = f.style === 'All' || p.style === f.style;
-        const matchBrand = f.brand === 'All' || p.brand === f.brand;
-        const matchPrice = p.price <= f.maxPrice;
-        return matchSearch && matchCat && matchStyle && matchBrand && matchPrice;
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => {
+          b.classList.remove("bg-obsidian", "text-offwhite");
+          b.classList.add("bg-white", "border", "border-borderlight", "text-obsidian");
+        });
+        btn.classList.add("bg-obsidian", "text-offwhite");
+        btn.classList.remove("bg-white", "border", "border-borderlight", "text-obsidian");
+        renderProducts(btn.dataset.filter);
       });
-
-      if (f.sort === 'low') list.sort((a, b) => a.price - b.price);
-      if (f.sort === 'high') list.sort((a, b) => b.price - a.price);
-      if (f.sort === 'new') list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
-
-      const categories = ['All', 'Clothing', 'Footwear', 'Accessories'];
-      const styles = ['All', 'Streetwear', 'Old Money', 'Minimalist', 'Korean', 'Casual', 'Smart Casual'];
-      const brands = ['All', ...BRANDS.map(b => b.name)];
-
-      return `
-        <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-            <div>
-              <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Multi-Brand Discovery</p>
-              <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Explore</h1>
-            </div>
-            <p class="text-xs text-muted">${list.length} demo items found • Prices in INR (₹)</p>
-          </div>
-
-          <!-- Filter Toolbar -->
-          <div class="bg-white rounded-2xl border border-borderlight p-4 sm:p-5 mb-8 space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <input type="text" value="${f.search}" oninput="state.exploreFilters.search = this.value; renderApp();" placeholder="Search brand, item, color..." class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
-              <select onchange="state.exploreFilters.category = this.value; renderApp();" class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none">
-                ${categories.map(c => `<option value="${c}" ${f.category === c ? 'selected' : ''}>Category: ${c}</option>`).join('')}
-              </select>
-              <select onchange="state.exploreFilters.style = this.value; renderApp();" class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none">
-                ${styles.map(s => `<option value="${s}" ${f.style === s ? 'selected' : ''}>Style: ${s}</option>`).join('')}
-              </select>
-              <select onchange="state.exploreFilters.brand = this.value; renderApp();" class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none">
-                ${brands.map(b => `<option value="${b}" ${f.brand === b ? 'selected' : ''}>Brand: ${b}</option>`).join('')}
-              </select>
-              <select onchange="state.exploreFilters.sort = this.value; renderApp();" class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none">
-                <option value="default" ${f.sort === 'default' ? 'selected' : ''}>Sort: Featured</option>
-                <option value="low" ${f.sort === 'low' ? 'selected' : ''}>Price: Low to High</option>
-                <option value="high" ${f.sort === 'high' ? 'selected' : ''}>Price: High to Low</option>
-                <option value="new" ${f.sort === 'new' ? 'selected' : ''}>Newest Arrivals</option>
-              </select>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-borderlight/70">
-              <div class="flex items-center gap-3 text-xs">
-                <span class="text-muted">Max Price:</span>
-                <input type="range" min="700" max="10000" step="200" value="${f.maxPrice}" oninput="state.exploreFilters.maxPrice = Number(this.value); renderApp();" class="accent-obsidian w-32 sm:w-44" />
-                <span class="font-semibold">${formatINR(f.maxPrice)}</span>
-              </div>
-              <button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="text-xs font-medium underline underline-offset-4 text-muted hover:text-obsidian">Reset Filters</button>
-            </div>
-          </div>
-
-          ${list.length ? `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              ${list.map(renderProductCard).join('')}
-            </div>
-          ` : `
-            <div class="text-center py-20 bg-white rounded-3xl border border-borderlight">
-              <p class="font-serif text-2xl">No matching pieces found.</p>
-              <p class="text-sm text-muted mt-2">Try adjusting your filters or max price.</p>
-              <button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear All Filters</button>
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    // ---------- VIEW 3: SHOP THE LOOK (GALLERY) ----------
-    function renderLooks() {
-      const filterStyles = ['All', 'Streetwear', 'Old Money', 'Korean', 'Casual'];
-      const lf = state.lookFilters;
-
-      let filtered = LOOKS.map(look => {
-        const total = look.items.reduce((sum, i) => sum + (PRODUCTS.find(p => p.id === i.productId)?.price || 0), 0);
-        return { ...look, total };
-      }).filter(l => {
-        const q = lf.search.toLowerCase();
-        const matchStyle = state.lookStyleFilter === 'All' || l.style === state.lookStyleFilter;
-        const matchSearch = !q || l.title.toLowerCase().includes(q) || l.style.toLowerCase().includes(q) || l.subtitle.toLowerCase().includes(q);
-        const matchPrice = l.total <= lf.maxPrice;
-        return matchStyle && matchSearch && matchPrice;
-      });
-
-      if (lf.sort === 'low') filtered.sort((a, b) => a.total - b.total);
-      if (lf.sort === 'high') filtered.sort((a, b) => b.total - a.total);
-      if (lf.sort === 'pieces') filtered.sort((a, b) => b.items.length - a.items.length);
-
-      return `
-        <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 pb-24">
-          <div class="mb-6">
-            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Core Feature</p>
-            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Shop the Look</h1>
-            <p class="text-sm text-muted mt-2 max-w-xl">Don't hunt for individual items. Tap any outfit to inspect interactive hotspots, calculate your total budget in ₹, and shop each piece directly.</p>
-          </div>
-
-          <!-- Style Tabs -->
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-8">
-            ${filterStyles.map(s => `
-              <button onclick="state.lookStyleFilter='${s}'; renderApp();" class="px-5 py-2 rounded-full text-xs font-medium whitespace-nowrap transition ${state.lookStyleFilter === s ? 'bg-obsidian text-white' : 'bg-white border border-borderlight text-muted hover:text-obsidian'}">
-                ${s}
-              </button>
-            `).join('')}
-          </div>
-
-          <!-- Complete Outfits Grid (Uniform 4-Column Alignment) -->
-          ${filtered.length ? `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              ${filtered.map(look => {
-                const saved = state.wishlistLooks.includes(look.id);
-                return `
-                  <article onclick="navigateTo('lookDetail', { lookId: '${look.id}' })" class="group cursor-pointer flex flex-col">
-                    <div class="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-beige-light border border-borderlight/70">
-                      ${imgTag(look.image, look.title, 'w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out')}
-                      <div class="absolute top-3 left-3 flex flex-col gap-1.5">
-                        <span class="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-medium uppercase tracking-wider text-obsidian">${look.style}</span>
-                        <span class="px-2.5 py-1 rounded-full bg-obsidian text-white text-[10px] font-semibold w-fit">${look.items.length} Pieces</span>
-                      </div>
-                      <button onclick="toggleLookWishlist('${look.id}', event)" aria-label="Save outfit" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center hover:bg-white transition shadow-xs">
-                        <svg class="w-4 h-4 ${saved ? 'fill-obsidian text-obsidian' : 'text-obsidian'}" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-                        </svg>
-                      </button>
-                    </div>
-                    <div class="pt-3 flex flex-col gap-0.5">
-                      <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-muted">
-                        <span>Complete Outfit</span>
-                        <span>${look.style}</span>
-                      </div>
-                      <h2 class="text-sm font-medium text-obsidian leading-snug line-clamp-1 group-hover:underline underline-offset-4">${look.title}</h2>
-                      <p class="text-sm font-semibold text-obsidian mt-0.5">Est. ${formatINR(look.total)}</p>
-                    </div>
-                  </article>
-                `;
-              }).join('')}
-            </div>
-          ` : `
-            <div class="text-center py-16 bg-white rounded-3xl border border-borderlight">
-              <p class="font-serif text-2xl">No matching outfits found.</p>
-              <p class="text-sm text-muted mt-2">Try increasing your outfit budget or clearing the search.</p>
-              <button onclick="state.lookStyleFilter='All'; state.lookFilters={ search:'', maxPrice:20000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear Filters</button>
-            </div>
-          `}
-
-          <!-- Ajio-Style Sticky Bottom-Right Filter Button (Moves only within this section) -->
-          <div class="sticky bottom-6 z-40 flex justify-end mt-6 pointer-events-none">
-            <button onclick="openFilterPage('looks')" aria-label="Open filters" class="pointer-events-auto flex items-center gap-2 px-5 py-3.5 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em] shadow-2xl border border-white/15 hover:bg-neutral-800 active:scale-95 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12M10 20h4" />
-              </svg>
-              <span>Filter</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    // ---------- VIEW 3A: TRENDING NOW ----------
-    function renderTrending() {
-      const tf = state.trendingFilters;
-      const categories = ['All', 'Clothing', 'Footwear', 'Accessories'];
-      const styles = ['All', 'Streetwear', 'Old Money', 'Minimalist', 'Korean', 'Casual', 'Smart Casual'];
-
-      let trendingList = PRODUCTS.filter(p => {
-        if (!p.trending) return false;
-        const q = tf.search.toLowerCase();
-        const matchSearch = !q || [p.name, p.brand, p.category, p.subCategory, p.color, p.style].some(v => v.toLowerCase().includes(q));
-        const matchCat = tf.category === 'All' || p.category === tf.category;
-        const matchStyle = tf.style === 'All' || p.style === tf.style;
-        const matchPrice = p.price <= tf.maxPrice;
-        return matchSearch && matchCat && matchStyle && matchPrice;
-      });
-
-      if (tf.sort === 'low') trendingList.sort((a, b) => a.price - b.price);
-      if (tf.sort === 'high') trendingList.sort((a, b) => b.price - a.price);
-      if (tf.sort === 'new') trendingList.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
-
-      return `
-        <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 pb-24">
-          <div class="mb-8">
-            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Most Popular Right Now</p>
-            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Trending Now</h1>
-            <p class="text-sm text-muted mt-2 max-w-xl">Handpicked streetwear, old money, and minimalist pieces trending across Indian Gen Z wardrobes.</p>
-          </div>
-
-          ${trendingList.length ? `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              ${trendingList.map(renderProductCard).join('')}
-            </div>
-          ` : `
-            <div class="text-center py-16 bg-white rounded-3xl border border-borderlight">
-              <p class="font-serif text-2xl">No matching trending items found.</p>
-              <p class="text-sm text-muted mt-2">Try adjusting your filters or max price.</p>
-              <button onclick="state.trendingFilters={ search:'', category:'All', style:'All', maxPrice:10000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear Filters</button>
-            </div>
-          `}
-
-          <!-- Ajio-Style Sticky Bottom-Right Filter Button (Moves only within this section) -->
-          <div class="sticky bottom-6 z-40 flex justify-end mt-6 pointer-events-none">
-            <button onclick="openFilterPage('trending')" aria-label="Open filters" class="pointer-events-auto flex items-center gap-2 px-5 py-3.5 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em] shadow-2xl border border-white/15 hover:bg-neutral-800 active:scale-95 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12M10 20h4" />
-              </svg>
-              <span>Filter</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    // ---------- PRODUCT DETAIL MODAL ----------
-    function openProductModal(id) {
-      const p = PRODUCTS.find(x => x.id === id);
-      if (!p) return;
-      const saved = state.wishlistProducts.includes(p.id);
-      const discount = p.originalPrice ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
-      const similar = PRODUCTS.filter(x => x.id !== p.id && (x.style === p.style || x.category === p.category)).slice(0, 3);
-      const content = document.getElementById('product-modal-content');
-
-      content.innerHTML = `
-        <button onclick="closeProductModal()" aria-label="Close" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center shadow-sm hover:bg-white transition">✕</button>
-        <div class="grid grid-cols-1 sm:grid-cols-2">
-          <div class="aspect-[3/4] sm:aspect-auto bg-beige-light overflow-hidden">
-            ${imgTag(p.image, p.name, 'w-full h-full object-cover')}
-          </div>
-          <div class="p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-muted">
-                <span>${p.brand}</span>
-                <span>${p.style}</span>
-              </div>
-              <h2 class="font-serif text-2xl sm:text-3xl font-semibold mt-1">${p.name}</h2>
-              <div class="flex items-baseline gap-2.5 mt-3">
-                <span class="text-xl font-bold text-obsidian">${formatINR(p.price)}</span>
-                ${p.originalPrice ? `<span class="text-sm text-muted line-through">${formatINR(p.originalPrice)}</span>` : ''}
-                ${discount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-obsidian text-white text-[10px] font-semibold">-${discount}%</span>` : ''}
-              </div>
-              <p class="text-sm text-neutral-600 mt-4 leading-relaxed">${p.description}</p>
-              <div class="mt-5 p-3.5 rounded-2xl bg-beige-light text-xs text-neutral-700 space-y-1">
-                <div class="flex justify-between"><span>Category</span><strong class="text-obsidian">${p.category} • ${p.subCategory}</strong></div>
-                <div class="flex justify-between"><span>Color</span><strong class="text-obsidian">${p.color}</strong></div>
-                <div class="flex justify-between"><span>Retailer</span><strong class="text-obsidian">${p.retailer}</strong></div>
-              </div>
-            </div>
-            <div class="mt-6 flex gap-3">
-              <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-center text-xs font-semibold uppercase tracking-[0.14em] hover:bg-neutral-800 transition">Shop Now</a>
-              <button onclick="toggleProductWishlist('${p.id}', event); openProductModal('${p.id}');" class="px-5 py-3.5 rounded-full border border-obsidian text-xs font-semibold uppercase tracking-[0.12em] hover:bg-beige-light transition">
-                ${saved ? 'Saved' : 'Save'}
-              </button>
-            </div>
-            ${similar.length ? `
-              <div class="mt-6 pt-5 border-t border-borderlight">
-                <p class="text-[10px] uppercase tracking-[0.18em] text-muted mb-3">Similar Picks</p>
-                <div class="grid grid-cols-3 gap-2.5">
-                  ${similar.map(s => `
-                    <button onclick="openProductModal('${s.id}')" class="text-left group">
-                      <div class="aspect-[3/4] rounded-xl overflow-hidden bg-beige-light">
-                        ${imgTag(s.image, s.name, 'w-full h-full object-cover group-hover:scale-105 transition')}
-                      </div>
-                      <p class="text-[10px] font-medium truncate mt-1">${s.name}</p>
-                      <p class="text-[10px] text-muted">${formatINR(s.price)}</p>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-      `;
-      document.getElementById('product-modal').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeProductModal() {
-      document.getElementById('product-modal').classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-
-    // ---------- FILTER PAGE ----------
-    function openFilterPage(context) {
-      state.filterContext = context;
-      navigateTo('filters');
-    }
-
-    function renderFiltersPage() {
-      const isLooks = state.filterContext === 'looks';
-      const lf = state.lookFilters;
-      const tf = state.trendingFilters;
-      const categories = ['All', 'Clothing', 'Footwear', 'Accessories'];
-      const styles = ['All', 'Streetwear', 'Old Money', 'Minimalist', 'Korean', 'Casual', 'Smart Casual'];
-
-      if (isLooks) {
-        return `
-          <div class="view-enter max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-            <button onclick="navigateTo('looks')" class="text-xs font-semibold uppercase tracking-[0.14em] text-muted hover:text-obsidian mb-6 inline-flex items-center gap-2">← Back to Shop the Look</button>
-            <h1 class="font-serif text-3xl sm:text-4xl font-semibold mb-6">Filter Outfits</h1>
-            <div class="bg-white rounded-3xl border border-borderlight p-6 space-y-5">
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Search</label>
-                <input type="text" value="${lf.search}" oninput="state.lookFilters.search=this.value" placeholder="Streetwear, Old Money, Mumbai..." class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Style</label>
-                <select onchange="state.lookStyleFilter=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                  ${['All', 'Streetwear', 'Old Money', 'Korean', 'Casual'].map(s => `<option value="${s}" ${state.lookStyleFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Sort By</label>
-                <select onchange="state.lookFilters.sort=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                  <option value="default" ${lf.sort === 'default' ? 'selected' : ''}>Featured</option>
-                  <option value="low" ${lf.sort === 'low' ? 'selected' : ''}>Total Price: Low to High</option>
-                  <option value="high" ${lf.sort === 'high' ? 'selected' : ''}>Total Price: High to Low</option>
-                  <option value="pieces" ${lf.sort === 'pieces' ? 'selected' : ''}>Most Pieces</option>
-                </select>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs mb-1.5">
-                  <span class="uppercase tracking-[0.12em] text-muted font-semibold">Max Outfit Budget</span>
-                  <span id="look-budget-val" class="font-bold">${formatINR(lf.maxPrice)}</span>
-                </div>
-                <input type="range" min="3000" max="20000" step="500" value="${lf.maxPrice}" oninput="state.lookFilters.maxPrice=Number(this.value); document.getElementById('look-budget-val').textContent=formatINR(this.value);" class="w-full accent-obsidian" />
-              </div>
-              <div class="flex gap-3 pt-2">
-                <button onclick="navigateTo('looks')" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em]">Apply Filters</button>
-                <button onclick="state.lookStyleFilter='All'; state.lookFilters={ search:'', maxPrice:20000, sort:'default' }; navigateTo('looks');" class="px-6 py-3.5 rounded-full border border-obsidian text-xs font-semibold uppercase tracking-[0.12em]">Reset</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="view-enter max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-          <button onclick="navigateTo('trending')" class="text-xs font-semibold uppercase tracking-[0.14em] text-muted hover:text-obsidian mb-6 inline-flex items-center gap-2">← Back to Trending Now</button>
-          <h1 class="font-serif text-3xl sm:text-4xl font-semibold mb-6">Filter Trending</h1>
-          <div class="bg-white rounded-3xl border border-borderlight p-6 space-y-5">
-            <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Search</label>
-              <input type="text" value="${tf.search}" oninput="state.trendingFilters.search=this.value" placeholder="Search brand, item, color..." class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Category</label>
-                <select onchange="state.trendingFilters.category=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                  ${categories.map(c => `<option value="${c}" ${tf.category === c ? 'selected' : ''}>${c}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Style</label>
-                <select onchange="state.trendingFilters.style=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                  ${styles.map(s => `<option value="${s}" ${tf.style === s ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Sort By</label>
-              <select onchange="state.trendingFilters.sort=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                <option value="default" ${tf.sort === 'default' ? 'selected' : ''}>Featured</option>
-                <option value="low" ${tf.sort === 'low' ? 'selected' : ''}>Price: Low to High</option>
-                <option value="high" ${tf.sort === 'high' ? 'selected' : ''}>Price: High to Low</option>
-                <option value="new" ${tf.sort === 'new' ? 'selected' : ''}>Newest Arrivals</option>
-              </select>
-            </div>
-            <div>
-              <div class="flex justify-between text-xs mb-1.5">
-                <span class="uppercase tracking-[0.12em] text-muted font-semibold">Max Price</span>
-                <span id="trending-price-val" class="font-bold">${formatINR(tf.maxPrice)}</span>
-              </div>
-              <input type="range" min="700" max="10000" step="200" value="${tf.maxPrice}" oninput="state.trendingFilters.maxPrice=Number(this.value); document.getElementById('trending-price-val').textContent=formatINR(this.value);" class="w-full accent-obsidian" />
-            </div>
-            <div class="flex gap-3 pt-2">
-              <button onclick="navigateTo('trending')" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em]">Apply Filters</button>
-              <button onclick="state.trendingFilters={ search:'', category:'All', style:'All', maxPrice:10000, sort:'default' }; navigateTo('trending');" class="px-6 py-3.5 rounded-full border border-obsidian text-xs font-semibold uppercase tracking-[0.12em]">Reset</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // ---------- VIEW: SHOP THE LOOK DETAIL ----------
-    function renderLookDetail() {
-      const look = LOOKS.find(l => l.id === state.selectedLookId) || LOOKS[0];
-      const selectedItems = look.items.map(i => ({ ...i, product: PRODUCTS.find(p => p.id === i.productId) })).filter(i => i.product);
-      const totalSelected = selectedItems.reduce((sum, i) => sum + i.product.price, 0);
-      const activeProduct = PRODUCTS.find(p => p.id === state.activeHotspotId) || selectedItems[0]?.product;
-      const isLookSaved = state.wishlistLooks.includes(look.id);
-
-      return `
-        <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-          <button onclick="navigateTo('looks')" class="text-xs font-semibold uppercase tracking-[0.14em] text-muted hover:text-obsidian mb-6 inline-flex items-center gap-2">← Back to Shop the Look</button>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div class="lg:col-span-7 relative aspect-[3/4] rounded-3xl overflow-hidden bg-beige-light border border-borderlight">
-              ${imgTag(look.image, look.title, 'w-full h-full object-cover')}
-              ${selectedItems.map((i, idx) => `
-                <button onclick="state.activeHotspotId='${i.product.id}'; renderApp();" style="left:${i.x}%; top:${i.y}%;" aria-label="${i.product.name}" class="hotspot-dot absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg transition ${state.activeHotspotId === i.product.id ? 'bg-obsidian text-white scale-110' : 'bg-white text-obsidian'}">
-                  ${idx + 1}
-                </button>
-              `).join('')}
-            </div>
-            <div class="lg:col-span-5 space-y-6">
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <p class="text-[11px] uppercase tracking-[0.2em] text-muted">${look.style} Outfit</p>
-                  <h1 class="font-serif text-3xl sm:text-4xl font-semibold mt-1">${look.title}</h1>
-                  <p class="text-sm text-muted mt-2">${look.subtitle}</p>
-                </div>
-                <button onclick="toggleLookWishlist('${look.id}', event)" aria-label="Save full outfit" class="shrink-0 px-4 py-2.5 rounded-full border transition flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] ${isLookSaved ? 'bg-obsidian text-white border-obsidian' : 'bg-white text-obsidian border-borderlight hover:border-obsidian'}">
-                  <svg class="w-4 h-4 ${isLookSaved ? 'fill-white text-white' : 'text-obsidian'}" fill="${isLookSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-                  </svg>
-                  <span>${isLookSaved ? 'Saved' : 'Save Look'}</span>
-                </button>
-              </div>
-              ${activeProduct ? `
-                <div onclick="openProductModal('${activeProduct.id}')" class="cursor-pointer p-4 rounded-2xl bg-beige-light border border-borderlight flex items-center gap-4">
-                  <div class="w-16 h-20 rounded-xl overflow-hidden shrink-0">${imgTag(activeProduct.image, activeProduct.name, 'w-full h-full object-cover')}</div>
-                  <div class="min-w-0">
-                    <p class="text-[10px] uppercase tracking-wider text-muted">${activeProduct.brand} • Highlighted</p>
-                    <p class="text-sm font-semibold truncate">${activeProduct.name}</p>
-                    <p class="text-sm font-bold mt-0.5">${formatINR(activeProduct.price)}</p>
-                  </div>
-                </div>
-              ` : ''}
-              <div class="bg-white rounded-2xl border border-borderlight p-5 space-y-3">
-                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Items in This Look</p>
-                ${selectedItems.map(i => {
-                  const saved = state.wishlistProducts.includes(i.product.id);
-                  return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-beige-light/60 border border-borderlight/80 hover:border-obsidian/30 transition">
-                      <div onclick="openProductModal('${i.product.id}')" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
-                        <div class="w-12 h-14 rounded-xl overflow-hidden shrink-0 bg-white">${imgTag(i.product.image, i.product.name, 'w-full h-full object-cover')}</div>
-                        <div class="min-w-0">
-                          <p class="text-xs font-semibold text-obsidian truncate">${i.product.name}</p>
-                          <p class="text-[11px] text-muted mt-0.5">${i.product.brand} • <span class="font-semibold text-obsidian">${formatINR(i.product.price)}</span></p>
-                        </div>
-                      </div>
-                      <div class="flex items-center gap-2 shrink-0">
-                        <button onclick="toggleProductWishlist('${i.product.id}', event); renderApp();" aria-label="Save to wishlist" class="w-9 h-9 rounded-full bg-white border border-borderlight flex items-center justify-center hover:border-obsidian transition shrink-0">
-                          <svg class="w-4 h-4 ${saved ? 'fill-obsidian text-obsidian' : 'text-obsidian'}" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-                          </svg>
-                        </button>
-                        <a href="${i.product.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" class="flex-1 sm:flex-none px-4 py-2.5 rounded-full bg-obsidian text-white text-[10px] font-semibold uppercase tracking-[0.14em] text-center hover:bg-neutral-800 transition shrink-0">
-                          Shop Now ↗
-                        </a>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-                <div class="pt-3 flex items-center justify-between">
-                  <span class="text-xs uppercase tracking-[0.14em] text-muted">Estimated Total</span>
-                  <span class="text-xl font-bold">${formatINR(totalSelected)}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // ---------- VIEW: CATEGORIES ----------
-    function renderCategories() {
-      return `
-        <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-          <div class="mb-8">
-            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Browse By</p>
-            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Categories</h1>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            ${CATEGORY_GROUPS.map(cat => `
-              <div onclick="navigateTo('explore', { category: '${cat.filterCategory}', style: 'All', brand: 'All' })" class="group cursor-pointer rounded-3xl overflow-hidden bg-white border border-borderlight hover:shadow-xl transition">
-                <div class="aspect-[4/3] overflow-hidden">${imgTag(cat.image, cat.title, 'w-full h-full object-cover group-hover:scale-105 transition duration-500')}</div>
-                <div class="p-6">
-                  <h2 class="font-serif text-2xl font-semibold">${cat.title}</h2>
-                  <p class="text-xs text-muted mt-2">${cat.sub.join(' • ')}</p>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    // ---------- VIEW: BRANDS ----------
-    function renderBrands() {
-      return `
-        <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-          <div class="mb-8">
-            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Demo Directory</p>
-            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Brands</h1>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            ${BRANDS.map(b => `
-              <article onclick="navigateTo('explore', { brand: '${b.name}', category: 'All', style: 'All' })" class="cursor-pointer bg-white rounded-2xl border border-borderlight p-6 hover:shadow-lg transition flex flex-col justify-between">
-                <div>
-                  <span class="text-[10px] uppercase tracking-[0.18em] text-muted">${b.origin}</span>
-                  <h2 class="font-serif text-2xl font-semibold mt-1">${b.name}</h2>
-                  <p class="text-xs text-neutral-600 mt-2 leading-relaxed">${b.desc}</p>
-                </div>
-                <div class="flex flex-wrap gap-1.5 mt-4">
-                  ${b.tags.map(t => `<span class="px-2.5 py-1 rounded-full bg-beige-light text-[10px] font-medium">${t}</span>`).join('')}
-                </div>
-              </article>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    // ---------- VIEW: 3D SHOWROOM PROTOTYPE ----------
-    function renderShowroom() {
-      const teeItems = PRODUCTS.filter(p => p.rackType === 'Tees' || p.subCategory.toLowerCase().includes('t-shirt') || p.subCategory.toLowerCase().includes('shirt'));
-      const displayTees = teeItems.length ? teeItems : PRODUCTS.slice(0, 5);
-
-      return `
-        <div class="view-enter relative bg-[#0B0B0D] text-white min-h-[85vh] overflow-hidden py-10 sm:py-14">
-          <!-- Studio Room Background Lighting & Floor Perspective -->
-          <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(232,226,217,0.16),transparent_60%)]"></div>
-          <div class="pointer-events-none absolute bottom-0 inset-x-0 h-44 bg-gradient-to-t from-black via-neutral-950/90 to-transparent border-t border-white/10"></div>
-
-          <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-              <div>
-                <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-beige text-[10px] font-semibold uppercase tracking-[0.22em] mb-3 border border-white/10">3D Studio Rack</span>
-                <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">T-Shirt Showroom</h1>
-                <p class="text-sm text-neutral-400 mt-2 max-w-lg">Only T-shirts hanging in our virtual 3D room. Tap any tee to inspect &amp; shop.</p>
-              </div>
-              <span class="text-[11px] uppercase tracking-[0.18em] text-beige/80">${displayTees.length} Hanging Tees</span>
-            </div>
-
-            <!-- 3D Hanging Garment Rail -->
-            <div class="relative pt-6">
-              <!-- Ceiling Suspension Wires -->
-              <div class="hidden sm:flex justify-between px-16 -mb-1">
-                <div class="w-[1px] h-10 bg-gradient-to-b from-transparent via-neutral-500 to-beige/70"></div>
-                <div class="w-[1px] h-10 bg-gradient-to-b from-transparent via-neutral-500 to-beige/70"></div>
-              </div>
-              <!-- Metallic Studio Rail -->
-              <div class="h-2 w-full rounded-full bg-gradient-to-r from-neutral-800 via-[#E8E2D9] to-neutral-800 shadow-[0_8px_28px_rgba(232,226,217,0.28)]"></div>
-
-              <!-- Hanging T-Shirts Row -->
-              <div class="showroom-stage flex gap-10 sm:gap-14 overflow-x-auto no-scrollbar pb-16 pt-2 px-4 sm:px-10 snap-x">
-                ${displayTees.map(p => `
-                  <div onclick="openProductModal('${p.id}')" class="hanger-card snap-center shrink-0 w-52 sm:w-64 cursor-pointer group flex flex-col items-center">
-                    <!-- Metal Hook -->
-                    <div class="w-1 h-7 bg-gradient-to-b from-[#E8E2D9] to-neutral-500 rounded-full"></div>
-                    <!-- Minimal Wooden Hanger Shoulders -->
-                    <svg viewBox="0 0 180 42" class="w-36 sm:w-44 -mt-1.5 drop-shadow-md">
-                      <path d="M90 2 C90 2, 18 32, 12 36 C8 39, 10 41, 16 41 L164 41 C170 41, 172 39, 168 36 C162 32, 90 2, 90 2 Z" fill="#1F1E1C" stroke="#E8E2D9" stroke-opacity="0.5" stroke-width="2" />
-                    </svg>
-
-                    <!-- Pure T-Shirt Cutout Frame (No Card Box) -->
-                    <div class="relative -mt-3 w-48 sm:w-60 aspect-square transition duration-500 ease-out group-hover:scale-105 group-hover:[transform:rotateY(-12deg)_translateY(-6px)]">
-                      <div class="w-full h-full overflow-hidden drop-shadow-[0_32px_36px_rgba(0,0,0,0.92)]" style="clip-path: polygon(28% 2%, 72% 2%, 100% 24%, 84% 40%, 76% 32%, 76% 98%, 24% 98%, 24% 32%, 16% 40%, 0% 24%);">
-                        ${imgTag(p.image, p.name, 'w-full h-full object-cover object-center')}
-                      </div>
-                    </div>
-
-                    <!-- Subtle Floor Shadow -->
-                    <div class="w-32 h-3 rounded-full bg-black/70 blur-md mt-4 group-hover:w-36 transition-all duration-500"></div>
-
-                    <!-- Floating Label -->
-                    <div class="mt-3 text-center">
-                      <p class="text-[10px] uppercase tracking-[0.2em] text-neutral-400">${p.brand}</p>
-                      <h3 class="text-xs sm:text-sm font-medium text-white truncate max-w-[13rem] mt-0.5">${p.name}</h3>
-                      <p class="text-xs sm:text-sm font-bold text-beige mt-1">${formatINR(p.price)}</p>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // ---------- VIEW: WISHLIST ----------
-    function renderWishlist() {
-      const savedProducts = state.wishlistProducts.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
-      const savedLooks = state.wishlistLooks.map(id => LOOKS.find(l => l.id === id)).filter(Boolean);
-      const isEmpty = savedProducts.length === 0 && savedLooks.length === 0;
-
-      return `
-        <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-          <div class="mb-8">
-            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Saved On This Device</p>
-            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Wishlist</h1>
-          </div>
-
-          ${isEmpty ? `
-            <div class="text-center py-20 bg-white rounded-3xl border border-borderlight">
-              <p class="font-serif text-2xl">Your wishlist is empty.</p>
-              <p class="text-sm text-muted mt-2">Tap the heart icon on any product or outfit to save it here.</p>
-              <button onclick="navigateTo('explore')" class="mt-6 px-6 py-3 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em]">Explore Collection</button>
-            </div>
-          ` : `
-            ${savedProducts.length ? `
-              <div class="mb-12">
-                <h2 class="font-serif text-2xl font-semibold mb-5">Saved Items (${savedProducts.length})</h2>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                  ${savedProducts.map(renderProductCard).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            ${savedLooks.length ? `
-              <div>
-                <h2 class="font-serif text-2xl font-semibold mb-5">Saved Outfits (${savedLooks.length})</h2>
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                  ${savedLooks.map(look => `
-                    <article onclick="navigateTo('lookDetail', { lookId: '${look.id}' })" class="group cursor-pointer flex flex-col">
-                      <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-beige-light border border-borderlight">
-                        ${imgTag(look.image, look.title, 'w-full h-full object-cover group-hover:scale-105 transition duration-500')}
-                        <button onclick="toggleLookWishlist('${look.id}', event)" aria-label="Remove outfit" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center">
-                          <svg class="w-4 h-4 fill-obsidian text-obsidian" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                        </button>
-                      </div>
-                      <h3 class="text-sm font-medium mt-3">${look.title}</h3>
-                      <p class="text-xs text-muted">${look.style} • ${look.items.length} Pieces</p>
-                    </article>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-          `}
-        </div>
-      `;
-    }
-
-    // ---------- VIEW: CONTACT US ----------
-    function renderContact() {
-      return `
-        <div class="view-enter max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-          <div class="mb-10 text-center max-w-2xl mx-auto">
-            <p class="text-[11px] uppercase tracking-[0.22em] text-muted mb-2">Get In Touch</p>
-            <h1 class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight">Contact Us</h1>
-            <p class="text-sm text-muted mt-3 leading-relaxed">Have a question about WEARLO, want to suggest an emerging Indian brand, or interested in collaborating? Drop us a message below.</p>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-            <!-- Contact Details Card -->
-            <div class="md:col-span-5 bg-obsidian text-white rounded-3xl p-7 sm:p-8 space-y-6">
-              <div>
-                <h2 class="font-serif text-2xl font-semibold">WEARLO HQ</h2>
-                <p class="text-xs text-neutral-400 mt-1">Discover your style. Find your fit.</p>
-              </div>
-              <div class="space-y-4 text-sm text-neutral-300">
-                <div>
-                  <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Email</p>
-                  <p class="text-white font-medium mt-0.5">hello@wearlo.in (Demo)</p>
-                </div>
-                <div>
-                  <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Instagram</p>
-                  <p class="text-white font-medium mt-0.5">@wearlo.in</p>
-                </div>
-                <div>
-                  <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Location</p>
-                  <p class="text-white font-medium mt-0.5">India • Remote-First MVP</p>
-                </div>
-                <div>
-                  <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Response Time</p>
-                  <p class="text-white font-medium mt-0.5">Within 24–48 hours</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Contact Form -->
-            <form onsubmit="event.preventDefault(); showToast('Message sent! (Demo)'); this.reset();" class="md:col-span-7 bg-white rounded-3xl border border-borderlight p-7 sm:p-8 space-y-5">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Your Name</label>
-                  <input type="text" required placeholder="e.g. Rohan Sharma" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Email Address</label>
-                  <input type="email" required placeholder="you@example.com" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Subject</label>
-                <input type="text" required placeholder="Brand suggestion / Feedback / Collab" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Message</label>
-                <textarea rows="4" required placeholder="Write your message here..." class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian resize-none"></textarea>
-              </div>
-              <button type="submit" class="w-full py-3.5 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-neutral-800 transition">
-                Send Message
-              </button>
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    // ---------- MAIN RENDER ----------
-    function renderApp() {
-      const root = document.getElementById('app-root');
-      switch (state.view) {
-        case 'explore': root.innerHTML = renderExplore(); break;
-        case 'looks': root.innerHTML = renderLooks(); break;
-        case 'trending': root.innerHTML = renderTrending(); break;
-        case 'filters': root.innerHTML = renderFiltersPage(); break;
-        case 'lookDetail': root.innerHTML = renderLookDetail(); break;
-        case 'categories': root.innerHTML = renderCategories(); break;
-        case 'brands': root.innerHTML = renderBrands(); break;
-        case 'showroom': root.innerHTML = renderShowroom(); break;
-        case 'contact': root.innerHTML = renderContact(); break;
-        case 'wishlist': root.innerHTML = renderWishlist(); break;
-        default: root.innerHTML = renderHome();
-      }
-      updateWishlistBadge();
-      updateLoginUI();
-      updateNavHighlight();
-    }
-
-    // Initialize App
-    window.addEventListener('DOMContentLoaded', () => {
-      renderApp();
     });
+
+    loadProductsFromSheet();
   </script>
 </body>
 </html>
