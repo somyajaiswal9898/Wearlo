@@ -1704,7 +1704,7 @@
       `;
     }
 
-    // ---------- VIEW: 3D SHOWROOM PROTOTYPE ----------
+    // ---------- VIEW: INTERACTIVE 3D SHOWROOM ----------
     function renderShowroom() {
       const teeItems = PRODUCTS.filter(p => p.rackType === 'Tees' || p.subCategory.toLowerCase().includes('t-shirt') || p.subCategory.toLowerCase().includes('shirt'));
       const displayTees = teeItems.length ? teeItems : PRODUCTS.slice(0, 5);
@@ -1794,7 +1794,6 @@
       applyShowroomRotation();
     }
     function showroomPointerDown(event) {
-      if (event.target.closest('button')) return;
       const stage = document.getElementById('showroom-stage');
       if (!stage) return;
       showroomRotation.dragging = true;
