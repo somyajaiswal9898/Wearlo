@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
 
   <script>
+
     tailwind.config = {
       theme: {
         extend: {
@@ -32,6 +33,7 @@
         },
       },
     };
+  
   </script>
 
   <style>
@@ -76,15 +78,23 @@
       animation: hotspotPulse 2.2s infinite;
     }
 
-    /* 3D Showroom Prototype Perspective Rack */
+    /* Interactive 3D showroom rack */
     .showroom-stage {
-      perspective: 1400px;
+      perspective: 1200px;
+      touch-action: pan-y;
+      cursor: grab;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
     }
+    .showroom-stage.is-dragging { cursor: grabbing; transition: none; }
     .hanger-card {
       transform-style: preserve-3d;
+      backface-visibility: visible;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
     .hanger-card:hover {
+      transform: translateY(-7px) rotateY(-10deg);
       box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.45);
     }
 
@@ -130,9 +140,6 @@
         <button data-nav="contact" onclick="navigateTo('contact')" class="nav-link hover:text-obsidian transition py-1">Contact Us</button>
       </nav>
 
-      <!-- Right: Search + Wishlist + Login Icons -->
-      <div class="flex items-center gap-1 sm:gap-2">
-        <button onclick="toggleSearchOverlay()" aria-label="Search" class="p-2.5 rounded-full hover:bg-beige-light transition">
       <!-- Right: Search + Wishlist Icons -->
       <div class="flex items-center gap-1 sm:gap-2">
         <button onclick="toggleSearchOverlay()" aria-label="Search" class="p-2.5 rounded-full hover:bg-beige-light transition">
@@ -201,16 +208,14 @@
           <button onclick="navigateTo('brands'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Brands</button>
           <button onclick="navigateTo('showroom'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition flex items-center justify-between">
             <span>3D Showroom</span>
-            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-obsidian text-white">Prototype</span>
           </button>
           <button onclick="navigateTo('contact'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Contact Us</button>
           <button onclick="navigateTo('wishlist'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Wishlist</button>
-          <button id="mobile-login-btn" onclick="openLoginModal(); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Login / Account</button>
         </div>
       </div>
       <div class="border-t border-borderlight pt-4">
         <p class="text-[11px] font-serif italic text-muted">"Discover your style. Find your fit."</p>
-        <p class="text-[10px] text-muted mt-1">MVP Preview • Demo Data Only</p>
+        <p class="text-[10px] text-muted mt-1">Curated fashion discovery</p>
       </div>
     </aside>
   </div>
@@ -236,7 +241,7 @@
             <li><button onclick="navigateTo('looks')" class="hover:text-white transition">Shop the Look</button></li>
             <li><button onclick="navigateTo('categories')" class="hover:text-white transition">Categories</button></li>
             <li><button onclick="navigateTo('brands')" class="hover:text-white transition">Brand Directory</button></li>
-            <li><button onclick="navigateTo('showroom')" class="hover:text-white transition">3D Showroom Prototype</button></li>
+            <li><button onclick="navigateTo('showroom')" class="hover:text-white transition">3D Showroom</button></li>
             <li><button onclick="navigateTo('contact')" class="hover:text-white transition">Contact Us</button></li>
           </ul>
         </div>
@@ -262,14 +267,6 @@
     </div>
   </div>
 
-  <!-- ==================== LOGIN / ACCOUNT MODAL ==================== -->
-  <div id="login-modal" class="fixed inset-0 z-50 hidden">
-    <div onclick="closeLoginModal()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
-    <div class="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
-      <div id="login-modal-content" class="pointer-events-auto relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl"></div>
-    </div>
-  </div>
-
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-3 rounded-full bg-obsidian text-white text-xs font-medium tracking-wide shadow-xl flex items-center gap-2">
     <span id="toast-text">Saved to wishlist</span>
@@ -277,6 +274,7 @@
 
   <!-- ==================== APPLICATION DATA & LOGIC ==================== -->
   <script>
+
     // =========================================================================
     //  WEARLO — CENTRALIZED AFFILIATE LINKS CONFIGURATION
     // =========================================================================
@@ -287,380 +285,13 @@
     //  4. Optionally update `brand`, `price` (in INR), `image`, `name`,
     //     and `category`. You do NOT need to touch any HTML or UI code!
     // =========================================================================
-    const AFFILIATE_LINKS = {
-      p1: {
-        name: 'Heavyweight Boxy Oversized Tee',
-        brand: 'Bonkers Corner',
-        category: 'Clothing',
-        price: 899,
-        image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-bonkers-tee'
-      },
-      p2: {
-        name: 'Relaxed Pleated Baggy Cargo',
-        brand: 'H&M India',
-        category: 'Clothing',
-        price: 2299,
-        image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-hm-cargo'
-      },
-      p3: {
-        name: 'Vintage Leather Low-Top Sneakers',
-        brand: 'Comet',
-        category: 'Footwear',
-        price: 4299,
-        image: 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-comet-sneakers'
-      },
-      p4: {
-        name: 'Linen Blend Relaxed Collar Shirt',
-        brand: 'Zara India',
-        category: 'Clothing',
-        price: 2990,
-        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-zara-linen'
-      },
-      p5: {
-        name: 'Tailored Wide-Leg Pleat Trousers',
-        brand: 'Snitch',
-        category: 'Clothing',
-        price: 1799,
-        image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-snitch-trousers'
-      },
-      p6: {
-        name: 'Minimalist Brushed Steel Watch',
-        brand: 'Titan Minimal',
-        category: 'Accessories',
-        price: 3499,
-        image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-titan-watch'
-      },
-      p7: {
-        name: 'Essential Fleece Drop-Shoulder Hoodie',
-        brand: 'Urban Monkey',
-        category: 'Clothing',
-        price: 1999,
-        image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-urban-hoodie'
-      },
-      p8: {
-        name: 'Cropped Structured Bomber Jacket',
-        brand: 'Zara India',
-        category: 'Clothing',
-        price: 4990,
-        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-zara-bomber'
-      },
-      p9: {
-        name: 'Knit Mock-Neck Minimal Sweater',
-        brand: 'Uniqlo India',
-        category: 'Clothing',
-        price: 2490,
-        image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-uniqlo-knit'
-      },
-      p10: {
-        name: 'Washed Charcoal Baggy Denim',
-        brand: 'Levi’s India',
-        category: 'Clothing',
-        price: 3199,
-        image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-levis-baggy'
-      },
-      p11: {
-        name: 'Acetate Rectangular Sunglasses',
-        brand: 'Urban Monkey',
-        category: 'Accessories',
-        price: 999,
-        image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-um-shades'
-      },
-      p12: {
-        name: 'Classic Embroidered Dad Cap',
-        brand: 'Bonkers Corner',
-        category: 'Accessories',
-        price: 699,
-        image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-bonkers-cap'
-      },
-      p13: {
-        name: 'Chelsea Suede Minimal Boots',
-        brand: 'Zara India',
-        category: 'Footwear',
-        price: 5990,
-        image: 'https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-zara-boots'
-      },
-      p14: {
-        name: 'Structured Leather Crossbody Tote',
-        brand: 'H&M India',
-        category: 'Accessories',
-        price: 1899,
-        image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-hm-bag'
-      }
-    };
-
+    // Product retailer URLs are provided by the live Google Sheets catalogue.
     // ---------- UTILITY: Format INR ----------
     const formatINR = (num) => '₹' + Number(num).toLocaleString('en-IN');
 
     // ---------- DEMO PRODUCT CATALOG (Wired to AFFILIATE_LINKS) ----------
-    const PRODUCTS = [
-      {
-        id: 'p1',
-        name: AFFILIATE_LINKS.p1.name,
-        brand: AFFILIATE_LINKS.p1.brand,
-        category: AFFILIATE_LINKS.p1.category,
-        subCategory: 'Oversized T-shirts',
-        rackType: 'Tees',
-        style: 'Streetwear',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p1.price,
-        originalPrice: 1499,
-        retailer: 'Bonkers Corner (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p1.image,
-        description: '240 GSM combed cotton dropped-shoulder silhouette crafted for effortless daily streetwear layering. Clean matte finish with ribbed neckline.',
-        url: AFFILIATE_LINKS.p1.link
-      },
-      {
-        id: 'p2',
-        name: AFFILIATE_LINKS.p2.name,
-        brand: AFFILIATE_LINKS.p2.brand,
-        category: AFFILIATE_LINKS.p2.category,
-        subCategory: 'Baggy Jeans',
-        rackType: 'Bottoms',
-        style: 'Streetwear',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p2.price,
-        originalPrice: 2999,
-        retailer: 'Myntra (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p2.image,
-        description: 'Wide-leg woven cargo trousers in warm stone beige with utility flap pockets and adjustable hem toggles.',
-        url: AFFILIATE_LINKS.p2.link
-      },
-      {
-        id: 'p3',
-        name: AFFILIATE_LINKS.p3.name,
-        brand: AFFILIATE_LINKS.p3.brand,
-        category: AFFILIATE_LINKS.p3.category,
-        subCategory: 'Sneakers',
-        rackType: 'All',
-        style: 'Streetwear',
-        color: 'White',
-        price: AFFILIATE_LINKS.p3.price,
-        originalPrice: 4999,
-        retailer: 'Comet Store (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p3.image,
-        description: 'Retro court-inspired silhouette featuring crisp off-white leather panels, cushioned midsole, and neutral suede accents.',
-        url: AFFILIATE_LINKS.p3.link
-      },
-      {
-        id: 'p4',
-        name: AFFILIATE_LINKS.p4.name,
-        brand: AFFILIATE_LINKS.p4.brand,
-        category: AFFILIATE_LINKS.p4.category,
-        subCategory: 'Shirts',
-        rackType: 'Tees',
-        style: 'Old Money',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p4.price,
-        originalPrice: 3590,
-        retailer: 'Zara (Demo)',
-        isNew: false,
-        trending: true,
-        image: AFFILIATE_LINKS.p4.image,
-        description: 'Breathable European-cut linen blend shirt in understated sand beige. Tailored for sunlit brunches and Old Money summer looks.',
-        url: AFFILIATE_LINKS.p4.link
-      },
-      {
-        id: 'p5',
-        name: AFFILIATE_LINKS.p5.name,
-        brand: AFFILIATE_LINKS.p5.brand,
-        category: AFFILIATE_LINKS.p5.category,
-        subCategory: 'Trousers',
-        rackType: 'Bottoms',
-        style: 'Old Money',
-        color: 'White',
-        price: AFFILIATE_LINKS.p5.price,
-        originalPrice: 2499,
-        retailer: 'Snitch (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p5.image,
-        description: 'Crisp high-waisted tailored trousers with double front pleats. Pairs seamlessly with linen shirts or fitted polos.',
-        url: AFFILIATE_LINKS.p5.link
-      },
-      {
-        id: 'p6',
-        name: AFFILIATE_LINKS.p6.name,
-        brand: AFFILIATE_LINKS.p6.brand,
-        category: AFFILIATE_LINKS.p6.category,
-        subCategory: 'Watches',
-        rackType: 'All',
-        style: 'Old Money',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p6.price,
-        originalPrice: 4499,
-        retailer: 'Amazon India (Demo)',
-        isNew: false,
-        trending: true,
-        image: AFFILIATE_LINKS.p6.image,
-        description: 'Clean 38mm sunray dial framed in brushed stainless steel with a slim leather strap for understated elegance.',
-        url: AFFILIATE_LINKS.p6.link
-      },
-      {
-        id: 'p7',
-        name: AFFILIATE_LINKS.p7.name,
-        brand: AFFILIATE_LINKS.p7.brand,
-        category: AFFILIATE_LINKS.p7.category,
-        subCategory: 'Hoodies',
-        rackType: 'Hoodies',
-        style: 'Streetwear',
-        color: 'Grey',
-        price: AFFILIATE_LINKS.p7.price,
-        originalPrice: 2799,
-        retailer: 'Urban Monkey (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p7.image,
-        description: '360 GSM brushed fleece hoodie in washed charcoal grey. Double-lined hood with no-drawstring architectural finish.',
-        url: AFFILIATE_LINKS.p7.link
-      },
-      {
-        id: 'p8',
-        name: AFFILIATE_LINKS.p8.name,
-        brand: AFFILIATE_LINKS.p8.brand,
-        category: AFFILIATE_LINKS.p8.category,
-        subCategory: 'Jackets',
-        rackType: 'Jackets',
-        style: 'Korean',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p8.price,
-        originalPrice: 5990,
-        retailer: 'Zara (Demo)',
-        isNew: true,
-        trending: true,
-        image: AFFILIATE_LINKS.p8.image,
-        description: 'Seoul-inspired cropped matte bomber jacket with clean concealed zipper and structured sleeves.',
-        url: AFFILIATE_LINKS.p8.link
-      },
-      {
-        id: 'p9',
-        name: AFFILIATE_LINKS.p9.name,
-        brand: AFFILIATE_LINKS.p9.brand,
-        category: AFFILIATE_LINKS.p9.category,
-        subCategory: 'Hoodies',
-        rackType: 'Hoodies',
-        style: 'Minimalist',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p9.price,
-        originalPrice: 2990,
-        retailer: 'Uniqlo (Demo)',
-        isNew: false,
-        trending: false,
-        image: AFFILIATE_LINKS.p9.image,
-        description: 'Ultra-soft fine gauge knitwear in neutral oatmeal. Designed for clean monochrome and Korean-inspired layering.',
-        url: AFFILIATE_LINKS.p9.link
-      },
-      {
-        id: 'p10',
-        name: AFFILIATE_LINKS.p10.name,
-        brand: AFFILIATE_LINKS.p10.brand,
-        category: AFFILIATE_LINKS.p10.category,
-        subCategory: 'Baggy Jeans',
-        rackType: 'Bottoms',
-        style: 'Casual',
-        color: 'Grey',
-        price: AFFILIATE_LINKS.p10.price,
-        originalPrice: 3999,
-        retailer: 'Ajio (Demo)',
-        isNew: false,
-        trending: true,
-        image: AFFILIATE_LINKS.p10.image,
-        description: 'Authentic loose-fit vintage wash denim with stacked ankle drape. Built for everyday campus and street fits.',
-        url: AFFILIATE_LINKS.p10.link
-      },
-      {
-        id: 'p11',
-        name: AFFILIATE_LINKS.p11.name,
-        brand: AFFILIATE_LINKS.p11.brand,
-        category: AFFILIATE_LINKS.p11.category,
-        subCategory: 'Sunglasses',
-        rackType: 'All',
-        style: 'Streetwear',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p11.price,
-        originalPrice: 1499,
-        retailer: 'Urban Monkey (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p11.image,
-        description: 'Sleek 90s rectangular silhouette with UV400 smoked lenses and crisp matte acetate frame.',
-        url: AFFILIATE_LINKS.p11.link
-      },
-      {
-        id: 'p12',
-        name: AFFILIATE_LINKS.p12.name,
-        brand: AFFILIATE_LINKS.p12.brand,
-        category: AFFILIATE_LINKS.p12.category,
-        subCategory: 'Caps',
-        rackType: 'All',
-        style: 'Casual',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p12.price,
-        originalPrice: 999,
-        retailer: 'Myntra (Demo)',
-        isNew: false,
-        trending: false,
-        image: AFFILIATE_LINKS.p12.image,
-        description: 'Unstructured 6-panel cotton twill cap with tonal curved brim and metal buckle strap.',
-        url: AFFILIATE_LINKS.p12.link
-      },
-      {
-        id: 'p13',
-        name: AFFILIATE_LINKS.p13.name,
-        brand: AFFILIATE_LINKS.p13.brand,
-        category: AFFILIATE_LINKS.p13.category,
-        subCategory: 'Boots',
-        rackType: 'All',
-        style: 'Smart Casual',
-        color: 'Beige',
-        price: AFFILIATE_LINKS.p13.price,
-        originalPrice: 6990,
-        retailer: 'Zara (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p13.image,
-        description: 'Elevated neutral suede Chelsea boots with elastic side gussets and clean stacked sole.',
-        url: AFFILIATE_LINKS.p13.link
-      },
-      {
-        id: 'p14',
-        name: AFFILIATE_LINKS.p14.name,
-        brand: AFFILIATE_LINKS.p14.brand,
-        category: AFFILIATE_LINKS.p14.category,
-        subCategory: 'Bags',
-        rackType: 'All',
-        style: 'Korean',
-        color: 'Black',
-        price: AFFILIATE_LINKS.p14.price,
-        originalPrice: 2499,
-        retailer: 'H&M (Demo)',
-        isNew: true,
-        trending: false,
-        image: AFFILIATE_LINKS.p14.image,
-        description: 'Clean architectural faux-leather tote with detachable shoulder strap for effortless Seoul minimalist styling.',
-        url: AFFILIATE_LINKS.p14.link
-      }
-    ];
-    PRODUCTS.length = 0;
+    // Live catalogue is loaded from Google Sheets; cached products are restored before first render.
+    const PRODUCTS = [];
     
 
     // ---------- SHOP THE LOOK: 4 Curated Outfits ----------
@@ -822,8 +453,7 @@
         sort: 'default'
       },
       wishlistProducts: JSON.parse(localStorage.getItem('wearlo_wishlist_products') || '[]'),
-      wishlistLooks: JSON.parse(localStorage.getItem('wearlo_wishlist_looks') || '[]'),
-      user: JSON.parse(localStorage.getItem('wearlo_user') || 'null')
+      wishlistLooks: JSON.parse(localStorage.getItem('wearlo_wishlist_looks') || '[]')
     };
 
     // ---------- HELPERS ----------
@@ -955,7 +585,7 @@
           <div class="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-beige-light border border-borderlight/70">
             ${imgTag(p.image, p.name, 'w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out')}
             <div class="absolute top-3 left-3 flex flex-col gap-1.5">
-              <span class="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-medium uppercase tracking-wider text-obsidian">Demo Preview</span>
+              
               ${discount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-obsidian text-white text-[10px] font-semibold w-fit">-${discount}%</span>` : ''}
             </div>
             <button onclick="toggleProductWishlist('${p.id}', event)" aria-label="Save to wishlist" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center hover:bg-white transition shadow-xs">
@@ -984,11 +614,6 @@
       const trending = PRODUCTS.filter(p => p.trending).slice(0, 6);
       return `
         <div class="view-enter">
-          <!-- Subtle MVP Disclosure Bar -->
-          <div class="bg-beige-light border-b border-borderlight px-4 py-2 text-center text-[11px] text-neutral-700 tracking-wide">
-            <span class="font-semibold uppercase tracking-wider mr-1">MVP Preview:</span>
-            Demo products &amp; prices. External links are placeholders until affiliate approval.
-          </div>
 
           <!-- Full-Bleed Editorial Hero -->
           <section class="relative w-full min-h-[78vh] sm:min-h-[84vh] flex items-end bg-obsidian overflow-hidden">
@@ -1084,7 +709,7 @@
           <!-- Featured Brands Strip -->
           <section class="border-y border-borderlight bg-white py-10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <p class="text-center text-[10px] uppercase tracking-[0.26em] text-muted mb-6">Featured Brands (Demo Directory — No Official Partnership)</p>
+              <p class="text-center text-[10px] uppercase tracking-[0.26em] text-muted mb-6">Featured Brands (Brand Directory)</p>
               <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
                 ${BRANDS.slice(0, 6).map(b => `
                   <button onclick="navigateTo('explore', { brand: '${b.name}', category: 'All', style: 'All' })" class="font-serif text-xl sm:text-2xl text-neutral-400 hover:text-obsidian transition">${b.name}</button>
@@ -1097,7 +722,7 @@
           <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
             <div class="relative rounded-3xl bg-obsidian text-white overflow-hidden px-6 py-14 sm:px-14 sm:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div class="max-w-xl relative z-10">
-                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-beige text-[10px] font-semibold uppercase tracking-[0.2em] mb-4">Signature Prototype</span>
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-beige text-[10px] font-semibold uppercase tracking-[0.2em] mb-4">WEARLO EDIT</span>
                 <h2 class="font-serif text-3xl sm:text-5xl font-semibold leading-tight">Step Into the Digital Showroom.</h2>
                 <p class="text-sm text-neutral-300 mt-4 leading-relaxed">
                   Browse garments on an interactive virtual rack with CSS 3D perspective &amp; tilt inspection. Swipe through curated pieces and jump directly to retailer details.
@@ -1160,25 +785,44 @@
     }
 
     // ---------- VIEW 2: EXPLORE ----------
-    function renderExplore() {
+    function getExploreProducts() {
       const f = state.exploreFilters;
-      let list = PRODUCTS.filter(p => {
-        const q = f.search.toLowerCase();
-        const matchSearch = !q || [p.name, p.brand, p.category, p.subCategory, p.color, p.style].some(v => v.toLowerCase().includes(q));
-        const matchCat = f.category === 'All' || p.category === f.category;
-        const matchStyle = f.style === 'All' || p.style === f.style;
-        const matchBrand = f.brand === 'All' || p.brand === f.brand;
-        const matchPrice = p.price <= f.maxPrice;
-        return matchSearch && matchCat && matchStyle && matchBrand && matchPrice;
+      const query = String(f.search || '').trim().toLowerCase();
+      const list = PRODUCTS.filter(p => {
+        const searchable = [p.name, p.brand, p.category, p.subCategory, p.color, p.style]
+          .map(value => String(value || '').toLowerCase());
+        return (!query || searchable.some(value => value.includes(query)))
+          && (f.category === 'All' || p.category === f.category)
+          && (f.style === 'All' || p.style === f.style)
+          && (f.brand === 'All' || p.brand === f.brand)
+          && Number(p.price || 0) <= Number(f.maxPrice);
       });
-
       if (f.sort === 'low') list.sort((a, b) => a.price - b.price);
       if (f.sort === 'high') list.sort((a, b) => b.price - a.price);
-      if (f.sort === 'new') list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+      if (f.sort === 'new') list.sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
+      return list;
+    }
+
+    function renderExploreResults() {
+      const results = document.getElementById('explore-results');
+      if (!results) return;
+      const list = getExploreProducts();
+      const count = document.getElementById('explore-result-count');
+      const price = document.getElementById('explore-max-price-value');
+      if (count) count.textContent = `${list.length} items found • Prices in INR (₹)`;
+      if (price) price.textContent = formatINR(state.exploreFilters.maxPrice);
+      results.innerHTML = list.length
+        ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">${list.map(renderProductCard).join('')}</div>`
+        : `<div class="text-center py-20 bg-white rounded-3xl border border-borderlight"><p class="font-serif text-2xl">No matching pieces found.</p><p class="text-sm text-muted mt-2">Try adjusting your filters or max price.</p><button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear All Filters</button></div>`;
+    }
+
+    function renderExplore() {
+      const f = state.exploreFilters;
+      const list = getExploreProducts();
 
       const categories = ['All', 'Clothing', 'Footwear', 'Accessories'];
       const styles = ['All', 'Streetwear', 'Old Money', 'Minimalist', 'Korean', 'Casual', 'Smart Casual'];
-      const brands = ['All', ...BRANDS.map(b => b.name)];
+      const brands = ['All', ...new Set([...BRANDS.map(b => b.name), ...PRODUCTS.map(p => p.brand).filter(Boolean)])];
 
       return `
         <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
@@ -1187,13 +831,13 @@
               <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Multi-Brand Discovery</p>
               <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Explore</h1>
             </div>
-            <p class="text-xs text-muted">${list.length} demo items found • Prices in INR (₹)</p>
+            <p id="explore-result-count" class="text-xs text-muted">${list.length} items found • Prices in INR (₹)</p>
           </div>
 
           <!-- Filter Toolbar -->
           <div class="bg-white rounded-2xl border border-borderlight p-4 sm:p-5 mb-8 space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <input type="text" value="${f.search}" oninput="state.exploreFilters.search = this.value; renderApp();" placeholder="Search brand, item, color..." class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
+              <input type="text" value="${f.search}" oninput="state.exploreFilters.search = this.value; renderExploreResults();" placeholder="Search brand, item, color..." class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
               <select onchange="state.exploreFilters.category = this.value; renderApp();" class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none">
                 ${categories.map(c => `<option value="${c}" ${f.category === c ? 'selected' : ''}>Category: ${c}</option>`).join('')}
               </select>
@@ -1213,24 +857,26 @@
             <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-borderlight/70">
               <div class="flex items-center gap-3 text-xs">
                 <span class="text-muted">Max Price:</span>
-                <input type="range" min="700" max="10000" step="200" value="${f.maxPrice}" oninput="state.exploreFilters.maxPrice = Number(this.value); renderApp();" class="accent-obsidian w-32 sm:w-44" />
-                <span class="font-semibold">${formatINR(f.maxPrice)}</span>
+                <input type="range" min="700" max="10000" step="200" value="${f.maxPrice}" oninput="state.exploreFilters.maxPrice = Number(this.value); renderExploreResults();" class="accent-obsidian w-32 sm:w-44" />
+                <span id="explore-max-price-value" class="font-semibold">${formatINR(f.maxPrice)}</span>
               </div>
               <button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="text-xs font-medium underline underline-offset-4 text-muted hover:text-obsidian">Reset Filters</button>
             </div>
           </div>
 
-          ${list.length ? `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              ${list.map(renderProductCard).join('')}
-            </div>
-          ` : `
-            <div class="text-center py-20 bg-white rounded-3xl border border-borderlight">
-              <p class="font-serif text-2xl">No matching pieces found.</p>
-              <p class="text-sm text-muted mt-2">Try adjusting your filters or max price.</p>
-              <button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear All Filters</button>
-            </div>
-          `}
+          <div id="explore-results">
+            ${list.length ? `
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                ${list.map(renderProductCard).join('')}
+              </div>
+            ` : `
+              <div class="text-center py-20 bg-white rounded-3xl border border-borderlight">
+                <p class="font-serif text-2xl">No matching pieces found.</p>
+                <p class="text-sm text-muted mt-2">Try adjusting your filters or max price.</p>
+                <button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear All Filters</button>
+              </div>
+            `}
+          </div>
         </div>
       `;
     }
@@ -1377,6 +1023,16 @@
       `;
     }
 
+    function getRealProductUrl(value) {
+      const url = safeWebUrl(value);
+      if (!url) return '';
+      try {
+        const host = new URL(url).hostname.toLowerCase();
+        if (host === 'example.com' || host.endsWith('.example.com') || host === 'placehold.co') return '';
+        return url;
+      } catch (_) { return ''; }
+    }
+
     // ---------- PRODUCT DETAIL MODAL ----------
     function openProductModal(id) {
       const p = PRODUCTS.find(x => x.id === id);
@@ -1384,6 +1040,7 @@
       const saved = state.wishlistProducts.includes(p.id);
       const discount = p.originalPrice ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
       const similar = PRODUCTS.filter(x => x.id !== p.id && (x.style === p.style || x.category === p.category)).slice(0, 3);
+      const shopUrl = getRealProductUrl(p.url);
       const content = document.getElementById('product-modal-content');
 
       content.innerHTML = `
@@ -1412,7 +1069,7 @@
               </div>
             </div>
             <div class="mt-6 flex gap-3">
-              <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-center text-xs font-semibold uppercase tracking-[0.14em] hover:bg-neutral-800 transition">Shop Now</a>
+              ${shopUrl ? `<a href="${shopUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-center text-xs font-semibold uppercase tracking-[0.14em] hover:bg-neutral-800 transition">Shop at Retailer</a>` : `<button type="button" disabled title="A verified retailer link has not been added yet" class="flex-1 py-3.5 rounded-full bg-neutral-200 text-neutral-500 text-center text-xs font-semibold uppercase tracking-[0.14em] cursor-not-allowed">Retailer link unavailable</button>`}
               <button onclick="toggleProductWishlist('${p.id}', event); openProductModal('${p.id}');" class="px-5 py-3.5 rounded-full border border-obsidian text-xs font-semibold uppercase tracking-[0.12em] hover:bg-beige-light transition">
                 ${saved ? 'Saved' : 'Save'}
               </button>
@@ -1617,10 +1274,14 @@
                     </div>
                   `;
                 }).join('')}
-                <div class="pt-3 flex items-center justify-between">
-                  <span class="text-xs uppercase tracking-[0.14em] text-muted">Estimated Total</span>
-                  <span class="text-xl font-bold">${formatINR(totalSelected)}</span>
-                </div>
+                ${selectedItems.length ? `
+                  <div class="pt-3 flex items-center justify-between">
+                    <span class="text-xs uppercase tracking-[0.14em] text-muted">Estimated Total</span>
+                    <span class="text-xl font-bold">${formatINR(totalSelected)}</span>
+                  </div>
+                ` : `
+                  <p class="text-xs leading-6 text-muted border-t border-borderlight pt-3">Products for this outfit are not connected yet. Add matching Product IDs (for example, p1 or p2) in the Google Sheet to link them.</p>
+                `}
               </div>
             </div>
           </div>
@@ -1656,7 +1317,7 @@
       return `
         <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <div class="mb-8">
-            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Demo Directory</p>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Brand Directory</p>
             <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Brands</h1>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -1677,10 +1338,10 @@
       `;
     }
 
-    // ---------- VIEW: 3D SHOWROOM PROTOTYPE ----------
+    // ---------- VIEW: INTERACTIVE 3D SHOWROOM ----------
     function renderShowroom() {
-      const teeItems = PRODUCTS.filter(p => p.rackType === 'Tees' || p.subCategory.toLowerCase().includes('t-shirt') || p.subCategory.toLowerCase().includes('shirt'));
-      const displayTees = teeItems.length ? teeItems : PRODUCTS.slice(0, 5);
+      const teeItems = PRODUCTS.filter(p => p.rackType === 'Tees' || String(p.subCategory || '').toLowerCase().includes('t-shirt') || String(p.subCategory || '').toLowerCase().includes('shirt'));
+      const displayTees = teeItems;
 
       return `
         <div class="view-enter relative bg-[#0B0B0D] text-white min-h-[85vh] overflow-hidden py-10 sm:py-14">
@@ -1693,13 +1354,21 @@
               <div>
                 <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-beige text-[10px] font-semibold uppercase tracking-[0.22em] mb-3 border border-white/10">3D Studio Rack</span>
                 <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">T-Shirt Showroom</h1>
-                <p class="text-sm text-neutral-400 mt-2 max-w-lg">Only T-shirts hanging in our virtual 3D room. Tap any tee to inspect &amp; shop.</p>
+                <p class="text-sm text-neutral-400 mt-2 max-w-lg">Drag to rotate the showroom, swipe to browse, or select a garment to inspect its details.</p>
               </div>
               <span class="text-[11px] uppercase tracking-[0.18em] text-beige/80">${displayTees.length} Hanging Tees</span>
             </div>
 
-            <!-- 3D Hanging Garment Rail -->
+            <!-- Interactive 3D Hanging Garment Rail -->
             <div class="relative pt-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-400">Drag / swipe to rotate the rack</p>
+                <div class="flex gap-2">
+                  <button type="button" onclick="rotateShowroom(-18)" class="rounded-full border border-white/25 px-4 py-2 text-xs hover:bg-white/10" aria-label="Rotate showroom left">← Rotate</button>
+                  <button type="button" onclick="resetShowroomRotation()" class="rounded-full border border-white/25 px-4 py-2 text-xs hover:bg-white/10">Reset view</button>
+                  <button type="button" onclick="rotateShowroom(18)" class="rounded-full border border-white/25 px-4 py-2 text-xs hover:bg-white/10" aria-label="Rotate showroom right">Rotate →</button>
+                </div>
+              </div>
               <!-- Ceiling Suspension Wires -->
               <div class="hidden sm:flex justify-between px-16 -mb-1">
                 <div class="w-[1px] h-10 bg-gradient-to-b from-transparent via-neutral-500 to-beige/70"></div>
@@ -1709,9 +1378,9 @@
               <div class="h-2 w-full rounded-full bg-gradient-to-r from-neutral-800 via-[#E8E2D9] to-neutral-800 shadow-[0_8px_28px_rgba(232,226,217,0.28)]"></div>
 
               <!-- Hanging T-Shirts Row -->
-              <div class="showroom-stage flex gap-10 sm:gap-14 overflow-x-auto no-scrollbar pb-16 pt-2 px-4 sm:px-10 snap-x">
+              ${displayTees.length ? `<div id="showroom-stage" class="showroom-stage flex gap-10 sm:gap-14 overflow-x-auto no-scrollbar pb-16 pt-2 px-4 sm:px-10 snap-x" onpointerdown="showroomPointerDown(event)" onpointermove="showroomPointerMove(event)" onpointerup="showroomPointerUp(event)" onpointercancel="showroomPointerUp(event)" onwheel="showroomWheel(event)">
                 ${displayTees.map(p => `
-                  <div onclick="openProductModal('${p.id}')" class="hanger-card snap-center shrink-0 w-52 sm:w-64 cursor-pointer group flex flex-col items-center">
+                  <button type="button" onclick="openShowroomProduct('${p.id}', event)" class="hanger-card snap-center shrink-0 w-52 sm:w-64 cursor-pointer group flex flex-col items-center text-left">
                     <!-- Metal Hook -->
                     <div class="w-1 h-7 bg-gradient-to-b from-[#E8E2D9] to-neutral-500 rounded-full"></div>
                     <!-- Minimal Wooden Hanger Shoulders -->
@@ -1735,13 +1404,68 @@
                       <h3 class="text-xs sm:text-sm font-medium text-white truncate max-w-[13rem] mt-0.5">${p.name}</h3>
                       <p class="text-xs sm:text-sm font-bold text-beige mt-1">${formatINR(p.price)}</p>
                     </div>
-                  </div>
+                  </button>
                 `).join('')}
-              </div>
+              </div>` : `<div class="rounded-2xl border border-white/15 bg-white/5 p-8 text-center text-sm text-neutral-300">Your live T-shirt collection will appear here as soon as the catalogue sync completes.</div>`}
             </div>
           </div>
         </div>
       `;
+    }
+
+    // ---------- 3D SHOWROOM INTERACTION ----------
+    const showroomRotation = { angle: 0, startX: 0, startAngle: 0, dragging: false, moved: false, pointerId: null };
+    function applyShowroomRotation() {
+      const stage = document.getElementById('showroom-stage');
+      if (stage) stage.style.transform = 'rotateY(' + showroomRotation.angle + 'deg)';
+    }
+    function rotateShowroom(delta) {
+      showroomRotation.angle = Math.max(-55, Math.min(55, showroomRotation.angle + delta));
+      applyShowroomRotation();
+    }
+    function resetShowroomRotation() {
+      showroomRotation.angle = 0;
+      applyShowroomRotation();
+    }
+    function showroomPointerDown(event) {
+      const stage = document.getElementById('showroom-stage');
+      if (!stage) return;
+      showroomRotation.dragging = true;
+      showroomRotation.moved = false;
+      showroomRotation.pointerId = event.pointerId;
+      showroomRotation.startX = event.clientX;
+      showroomRotation.startAngle = showroomRotation.angle;
+      stage.classList.add('is-dragging');
+      stage.setPointerCapture?.(event.pointerId);
+    }
+    function showroomPointerMove(event) {
+      if (!showroomRotation.dragging || event.pointerId !== showroomRotation.pointerId) return;
+      const distance = event.clientX - showroomRotation.startX;
+      if (Math.abs(distance) > 7) showroomRotation.moved = true;
+      const delta = distance * 0.35;
+      showroomRotation.angle = Math.max(-55, Math.min(55, showroomRotation.startAngle + delta));
+      applyShowroomRotation();
+    }
+    function showroomPointerUp(event) {
+      if (!showroomRotation.dragging || (event.pointerId !== undefined && event.pointerId !== showroomRotation.pointerId)) return;
+      showroomRotation.dragging = false;
+      showroomRotation.pointerId = null;
+      if (showroomRotation.moved) setTimeout(() => { showroomRotation.moved = false; }, 250);
+      document.getElementById('showroom-stage')?.classList.remove('is-dragging');
+    }
+    function openShowroomProduct(id, event) {
+      if (showroomRotation.moved) {
+        showroomRotation.moved = false;
+        event?.preventDefault();
+        event?.stopPropagation();
+        return;
+      }
+      openProductModal(id);
+    }
+    function showroomWheel(event) {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      rotateShowroom(event.deltaY > 0 ? -3 : 3);
     }
 
     // ---------- VIEW: WISHLIST ----------
@@ -1817,7 +1541,7 @@
               <div class="space-y-4 text-sm text-neutral-300">
                 <div>
                   <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Email</p>
-                  <p class="text-white font-medium mt-0.5">hello@wearlo.in (Demo)</p>
+                  <p class="text-white font-medium mt-0.5">hello@wearlo.in</p>
                 </div>
                 <div>
                   <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Instagram</p>
@@ -1835,7 +1559,7 @@
             </div>
 
             <!-- Contact Form -->
-            <form onsubmit="event.preventDefault(); showToast('Message sent! (Demo)'); this.reset();" class="md:col-span-7 bg-white rounded-3xl border border-borderlight p-7 sm:p-8 space-y-5">
+            <form onsubmit="event.preventDefault(); showToast('Contact form is not connected yet. Please email hello@wearlo.in');" class="md:col-span-7 bg-white rounded-3xl border border-borderlight p-7 sm:p-8 space-y-5">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Your Name</label>
@@ -1880,71 +1604,175 @@
         default: root.innerHTML = renderHome();
       }
       updateWishlistBadge();
-      updateLoginUI();
       updateNavHighlight();
     }
 
     // Initialize App
     window.addEventListener('DOMContentLoaded', () => {
+      loadCachedProducts();
       renderApp();
     });
+  
   </script>
-<!-- ===== LIVE GOOGLE SHEET SYNC (VIA OPENSHEET) ===== -->
+<!-- ===== RESILIENT GOOGLE SHEETS CATALOG SYNC ===== -->
 <script>
   const SHEET_JSON_URL = 'https://opensheet.elk.sh/1aHx8sCRVdINNQgck5cINmDQJMCD3F_NyZqh10vkRDWE/Sheet1';
+  const WEARLO_PRODUCTS_CACHE_KEY = 'wearlo_products_cache_v1';
+  const WEARLO_SYNC_RETRIES = 3;
 
-  async function syncProductsFromSheet() {
+  function readSheetValue(row, keys) {
+    for (const key of keys) {
+      const value = row && row[key];
+      if (value !== undefined && value !== null && String(value).trim() !== '') return String(value).trim();
+    }
+    return '';
+  }
+
+  function safeWebUrl(value) {
+    if (!value) return '';
     try {
-      const res = await fetch(SHEET_JSON_URL);
-      if (!res.ok) return;
-      const rows = await res.json();
-      let added = 0;
-
-      rows.forEach((row, idx) => {
-        const name = String(row['Product Name'] || row['Name'] || Object.values(row)[0] || '').trim();
-        const rawCat = String(row['Category'] || Object.values(row)[1] || '').trim();
-        const rawPrice = String(row['Price'] || Object.values(row)[2] || '').replace(/[₹,\s]/g, '');
-        const image = String(row['Image'] || row['Image URL'] || Object.values(row)[3] || '').trim();
-        const link = String(row['Link'] || row['URL'] || Object.values(row)[4] || '').trim();
-
-        if (!name || name.startsWith('WEARLO') || name.startsWith('T-Shirts & Jeans') || name === 'Product Name' || name === 'Total' || !rawPrice || isNaN(Number(rawPrice))) return;
-
-        const isTee = rawCat.toLowerCase().includes('tee') || rawCat.toLowerCase().includes('shirt');
-        const existing = PRODUCTS.find(x => x.name.toLowerCase() === name.toLowerCase());
-        const item = {
-          id: existing ? existing.id : 'sheet_' + (idx + 1),
-          name: name,
-          brand: 'WEARLO',
-          category: 'Clothing',
-          subCategory: isTee ? 'Oversized T-shirts' : 'Baggy Jeans',
-          rackType: isTee ? 'Tees' : 'Bottoms',
-          style: 'Streetwear',
-          color: 'Neutral',
-          price: Number(rawPrice),
-          originalPrice: null,
-          retailer: 'WEARLO Partner',
-          isNew: true,
-          trending: true,
-          image: image || 'https://placehold.co/800x1000/E8E2D9/525252?text=WEARLO',
-          description: 'Curated from WEARLO live catalog.',
-          url: link || '#'
-        };
-        if (existing) Object.assign(existing, item);
-        else PRODUCTS.push(item);
-        added++;
-      });
-
-      if (added > 0 && typeof renderApp === 'function') renderApp();
-    } catch (err) {
-      console.warn('Sheet sync skipped:', err);
+      const parsed = new URL(String(value).trim());
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
+    } catch (_) {
+      return '';
     }
   }
 
+  function stableProductId(value, fallbackName) {
+    const raw = String(value || '').trim();
+    if (raw) return raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+    const slug = String(fallbackName || 'product').toLowerCase()
+      .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    return 'sheet_' + (slug || 'product');
+  }
+
+  function parseSheetProduct(row, index) {
+    const name = readSheetValue(row, ['Product Name', 'Name', 'Title']);
+    const priceText = readSheetValue(row, ['Price', 'Current Price', 'Selling Price']).replace(/[₹,\s]/g, '');
+    const price = Number(priceText);
+    if (!name || !Number.isFinite(price) || price <= 0) return null;
+
+    const rawCategory = readSheetValue(row, ['Category', 'Main Category']).toLowerCase();
+    const subCategory = readSheetValue(row, ['Subcategory', 'Sub Category', 'Product Type', 'Type']);
+    const category = rawCategory.includes('shoe') || rawCategory.includes('footwear') || rawCategory.includes('sneaker')
+      ? 'Footwear'
+      : rawCategory.includes('accessor') || rawCategory.includes('watch') || rawCategory.includes('bag')
+        ? 'Accessories' : (rawCategory ? 'Clothing' : 'Clothing');
+    const brand = readSheetValue(row, ['Brand', 'Brand Name', 'Retailer']) || 'WEARLO Partner';
+    const image = safeWebUrl(readSheetValue(row, ['Image URL', 'Image', 'Photo']));
+    const url = safeWebUrl(readSheetValue(row, ['Product URL', 'Link', 'URL', 'Affiliate Link']));
+    const originalPriceText = readSheetValue(row, ['Original Price', 'MRP']).replace(/[₹,\s]/g, '');
+    const originalPrice = Number(originalPriceText);
+    const id = stableProductId(readSheetValue(row, ['Product ID', 'ProductID', 'product_id', 'productId', 'ID', 'id', 'SKU']), name);
+    const style = readSheetValue(row, ['Style', 'Aesthetic']) || 'Streetwear';
+    const color = readSheetValue(row, ['Color', 'Colour']) || 'Neutral';
+    const description = readSheetValue(row, ['Description', 'Details']) || 'Curated from the WEARLO catalogue.';
+    const newFlag = readSheetValue(row, ['New', 'Is New', 'is_new']);
+    const flag = value => /^(true|yes|1|y)$/i.test(String(value || '').trim());
+
+    return {
+      id, name, brand, category,
+      subCategory: subCategory || (category === 'Footwear' ? 'Shoes' : category === 'Accessories' ? 'Accessories' : 'Clothing'),
+      rackType: category === 'Footwear' ? 'Shoes' : category === 'Accessories' ? 'Accessories' : 'Clothing',
+      style, color, price,
+      originalPrice: Number.isFinite(originalPrice) && originalPrice > price ? originalPrice : null,
+      retailer: brand,
+      isNew: newFlag ? flag(newFlag) : true,
+      trending: row && (row.Trending !== undefined || row['Trending Now'] !== undefined)
+        ? flag(readSheetValue(row, ['Trending', 'Trending Now'])) : true,
+      image: image || 'https://placehold.co/800x1000/E8E2D9/525252?text=WEARLO',
+      description, url: url || '#'
+    };
+  }
+
+  function loadCachedProducts() {
+    try {
+      const raw = localStorage.getItem(WEARLO_PRODUCTS_CACHE_KEY);
+      if (!raw) return false;
+      const cache = JSON.parse(raw);
+      if (!cache || !Array.isArray(cache.products) || !cache.products.length) return false;
+      const valid = cache.products.filter(p => p && p.id && p.name && Number.isFinite(Number(p.price)));
+      if (!valid.length) return false;
+      PRODUCTS.splice(0, PRODUCTS.length, ...valid);
+      window.WEARLO_SYNC_STATUS = { state: 'cached', updatedAt: cache.updatedAt || null, count: valid.length };
+      return true;
+    } catch (error) {
+      console.warn('WEARLO cache could not be read:', error);
+      return false;
+    }
+  }
+
+  function saveProductsCache(products) {
+    try {
+      localStorage.setItem(WEARLO_PRODUCTS_CACHE_KEY, JSON.stringify({
+        updatedAt: new Date().toISOString(),
+        products
+      }));
+      return true;
+    } catch (error) {
+      console.warn('WEARLO cache could not be saved:', error);
+      return false;
+    }
+  }
+
+  async function fetchSheetRows() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(SHEET_JSON_URL, { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('Google Sheets returned HTTP ' + response.status);
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error('Google Sheets response was not a product list');
+      return rows;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function syncProductsFromSheet() {
+    let lastError = null;
+    for (let attempt = 1; attempt <= WEARLO_SYNC_RETRIES; attempt++) {
+      try {
+        const rows = await fetchSheetRows();
+        const products = [];
+        const seen = new Set();
+        rows.forEach((row, index) => {
+          const product = parseSheetProduct(row, index);
+          if (!product || seen.has(product.id)) return;
+          seen.add(product.id);
+          products.push(product);
+        });
+        if (!products.length) throw new Error('No valid products found; existing catalogue was kept');
+
+        PRODUCTS.splice(0, PRODUCTS.length, ...products);
+        saveProductsCache(products);
+        window.WEARLO_SYNC_STATUS = { state: 'synced', count: products.length, updatedAt: new Date().toISOString() };
+        if (typeof renderApp === 'function') renderApp();
+        console.info('WEARLO catalogue synced:', products.length, 'products');
+        return true;
+      } catch (error) {
+        lastError = error;
+        console.warn('WEARLO sync attempt ' + attempt + ' failed:', error);
+        if (attempt < WEARLO_SYNC_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+        }
+      }
+    }
+
+    const restored = loadCachedProducts();
+    window.WEARLO_SYNC_STATUS = {
+      state: restored ? 'cached-after-error' : 'error',
+      count: PRODUCTS.length,
+      message: lastError ? lastError.message : 'Unknown sync error'
+    };
+    console.error('WEARLO Google Sheets sync failed after retries:', lastError);
+    if (typeof showToast === 'function') showToast(restored ? 'Using saved catalogue' : 'Catalogue could not load');
+    if (typeof renderApp === 'function') renderApp();
+    return false;
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(syncProductsFromSheet, 300);
+    syncProductsFromSheet();
   });
 </script>
-  
-  
-</body>
-</html>
