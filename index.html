@@ -130,9 +130,6 @@
         <button data-nav="contact" onclick="navigateTo('contact')" class="nav-link hover:text-obsidian transition py-1">Contact Us</button>
       </nav>
 
-      <!-- Right: Search + Wishlist + Login Icons -->
-      <div class="flex items-center gap-1 sm:gap-2">
-        <button onclick="toggleSearchOverlay()" aria-label="Search" class="p-2.5 rounded-full hover:bg-beige-light transition">
       <!-- Right: Search + Wishlist Icons -->
       <div class="flex items-center gap-1 sm:gap-2">
         <button onclick="toggleSearchOverlay()" aria-label="Search" class="p-2.5 rounded-full hover:bg-beige-light transition">
@@ -205,7 +202,6 @@
           </button>
           <button onclick="navigateTo('contact'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Contact Us</button>
           <button onclick="navigateTo('wishlist'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Wishlist</button>
-          <button id="mobile-login-btn" onclick="openLoginModal(); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Login / Account</button>
         </div>
       </div>
       <div class="border-t border-borderlight pt-4">
@@ -262,15 +258,7 @@
     </div>
   </div>
 
-  <!-- ==================== LOGIN / ACCOUNT MODAL ==================== -->
-  <div id="login-modal" class="fixed inset-0 z-50 hidden">
-    <div onclick="closeLoginModal()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
-    <div class="absolute inset-0 flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
-      <div id="login-modal-content" class="pointer-events-auto relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl"></div>
-    </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
+remove login modal  <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-3 rounded-full bg-obsidian text-white text-xs font-medium tracking-wide shadow-xl flex items-center gap-2">
     <span id="toast-text">Saved to wishlist</span>
   </div>
@@ -822,8 +810,7 @@
         sort: 'default'
       },
       wishlistProducts: JSON.parse(localStorage.getItem('wearlo_wishlist_products') || '[]'),
-      wishlistLooks: JSON.parse(localStorage.getItem('wearlo_wishlist_looks') || '[]'),
-      user: JSON.parse(localStorage.getItem('wearlo_user') || 'null')
+      wishlistLooks: JSON.parse(localStorage.getItem('wearlo_wishlist_looks') || '[]')
     };
 
     // ---------- HELPERS ----------
@@ -1160,25 +1147,44 @@
     }
 
     // ---------- VIEW 2: EXPLORE ----------
-    function renderExplore() {
+    function getExploreProducts() {
       const f = state.exploreFilters;
-      let list = PRODUCTS.filter(p => {
-        const q = f.search.toLowerCase();
-        const matchSearch = !q || [p.name, p.brand, p.category, p.subCategory, p.color, p.style].some(v => v.toLowerCase().includes(q));
-        const matchCat = f.category === 'All' || p.category === f.category;
-        const matchStyle = f.style === 'All' || p.style === f.style;
-        const matchBrand = f.brand === 'All' || p.brand === f.brand;
-        const matchPrice = p.price <= f.maxPrice;
-        return matchSearch && matchCat && matchStyle && matchBrand && matchPrice;
+      const query = String(f.search || '').trim().toLowerCase();
+      const list = PRODUCTS.filter(p => {
+        const searchable = [p.name, p.brand, p.category, p.subCategory, p.color, p.style]
+          .map(value => String(value || '').toLowerCase());
+        return (!query || searchable.some(value => value.includes(query)))
+          && (f.category === 'All' || p.category === f.category)
+          && (f.style === 'All' || p.style === f.style)
+          && (f.brand === 'All' || p.brand === f.brand)
+          && Number(p.price || 0) <= Number(f.maxPrice);
       });
-
       if (f.sort === 'low') list.sort((a, b) => a.price - b.price);
       if (f.sort === 'high') list.sort((a, b) => b.price - a.price);
-      if (f.sort === 'new') list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+      if (f.sort === 'new') list.sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
+      return list;
+    }
+
+    function renderExploreResults() {
+      const results = document.getElementById('explore-results');
+      if (!results) return;
+      const list = getExploreProducts();
+      const count = document.getElementById('explore-result-count');
+      const price = document.getElementById('explore-max-price-value');
+      if (count) count.textContent = `${list.length} items found • Prices in INR (₹)`;
+      if (price) price.textContent = formatINR(state.exploreFilters.maxPrice);
+      results.innerHTML = list.length
+        ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">${list.map(renderProductCard).join('')}</div>`
+        : `<div class="text-center py-20 bg-white rounded-3xl border border-borderlight"><p class="font-serif text-2xl">No matching pieces found.</p><p class="text-sm text-muted mt-2">Try adjusting your filters or max price.</p><button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear All Filters</button></div>`;
+    }
+
+    function renderExplore() {
+      const f = state.exploreFilters;
+      const list = getExploreProducts();
 
       const categories = ['All', 'Clothing', 'Footwear', 'Accessories'];
       const styles = ['All', 'Streetwear', 'Old Money', 'Minimalist', 'Korean', 'Casual', 'Smart Casual'];
-      const brands = ['All', ...BRANDS.map(b => b.name)];
+      const brands = ['All', ...new Set([...BRANDS.map(b => b.name), ...PRODUCTS.map(p => p.brand).filter(Boolean)])];
 
       return `
         <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
@@ -1187,13 +1193,13 @@
               <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Multi-Brand Discovery</p>
               <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Explore</h1>
             </div>
-            <p class="text-xs text-muted">${list.length} demo items found • Prices in INR (₹)</p>
+            <p id="explore-result-count" class="text-xs text-muted">${list.length} items found • Prices in INR (₹)</p>
           </div>
 
           <!-- Filter Toolbar -->
           <div class="bg-white rounded-2xl border border-borderlight p-4 sm:p-5 mb-8 space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <input type="text" value="${f.search}" oninput="state.exploreFilters.search = this.value; renderApp();" placeholder="Search brand, item, color..." class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
+              <input type="text" value="${f.search}" oninput="state.exploreFilters.search = this.value; renderExploreResults();" placeholder="Search brand, item, color..." class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
               <select onchange="state.exploreFilters.category = this.value; renderApp();" class="px-4 py-2.5 rounded-xl bg-beige-light text-sm outline-none">
                 ${categories.map(c => `<option value="${c}" ${f.category === c ? 'selected' : ''}>Category: ${c}</option>`).join('')}
               </select>
@@ -1213,24 +1219,26 @@
             <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-borderlight/70">
               <div class="flex items-center gap-3 text-xs">
                 <span class="text-muted">Max Price:</span>
-                <input type="range" min="700" max="10000" step="200" value="${f.maxPrice}" oninput="state.exploreFilters.maxPrice = Number(this.value); renderApp();" class="accent-obsidian w-32 sm:w-44" />
-                <span class="font-semibold">${formatINR(f.maxPrice)}</span>
+                <input type="range" min="700" max="10000" step="200" value="${f.maxPrice}" oninput="state.exploreFilters.maxPrice = Number(this.value); renderExploreResults();" class="accent-obsidian w-32 sm:w-44" />
+                <span id="explore-max-price-value" class="font-semibold">${formatINR(f.maxPrice)}</span>
               </div>
               <button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="text-xs font-medium underline underline-offset-4 text-muted hover:text-obsidian">Reset Filters</button>
             </div>
           </div>
 
-          ${list.length ? `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              ${list.map(renderProductCard).join('')}
-            </div>
-          ` : `
-            <div class="text-center py-20 bg-white rounded-3xl border border-borderlight">
-              <p class="font-serif text-2xl">No matching pieces found.</p>
-              <p class="text-sm text-muted mt-2">Try adjusting your filters or max price.</p>
-              <button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear All Filters</button>
-            </div>
-          `}
+          <div id="explore-results">
+            ${list.length ? `
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                ${list.map(renderProductCard).join('')}
+              </div>
+            ` : `
+              <div class="text-center py-20 bg-white rounded-3xl border border-borderlight">
+                <p class="font-serif text-2xl">No matching pieces found.</p>
+                <p class="text-sm text-muted mt-2">Try adjusting your filters or max price.</p>
+                <button onclick="state.exploreFilters = { search:'', category:'All', style:'All', brand:'All', maxPrice:10000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear All Filters</button>
+              </div>
+            `}
+          </div>
         </div>
       `;
     }
@@ -1617,10 +1625,14 @@
                     </div>
                   `;
                 }).join('')}
-                <div class="pt-3 flex items-center justify-between">
-                  <span class="text-xs uppercase tracking-[0.14em] text-muted">Estimated Total</span>
-                  <span class="text-xl font-bold">${formatINR(totalSelected)}</span>
-                </div>
+                ${selectedItems.length ? `
+                  <div class="pt-3 flex items-center justify-between">
+                    <span class="text-xs uppercase tracking-[0.14em] text-muted">Estimated Total</span>
+                    <span class="text-xl font-bold">${formatINR(totalSelected)}</span>
+                  </div>
+                ` : `
+                  <p class="text-xs leading-6 text-muted border-t border-borderlight pt-3">Products for this outfit are not connected yet. Add matching Product IDs (for example, p1 or p2) in the Google Sheet to link them.</p>
+                `}
               </div>
             </div>
           </div>
@@ -1880,71 +1892,172 @@
         default: root.innerHTML = renderHome();
       }
       updateWishlistBadge();
-      updateLoginUI();
       updateNavHighlight();
     }
 
     // Initialize App
     window.addEventListener('DOMContentLoaded', () => {
+      loadCachedProducts();
       renderApp();
     });
   </script>
-<!-- ===== LIVE GOOGLE SHEET SYNC (VIA OPENSHEET) ===== -->
+<!-- ===== RESILIENT GOOGLE SHEETS CATALOG SYNC ===== -->
 <script>
   const SHEET_JSON_URL = 'https://opensheet.elk.sh/1aHx8sCRVdINNQgck5cINmDQJMCD3F_NyZqh10vkRDWE/Sheet1';
+  const WEARLO_PRODUCTS_CACHE_KEY = 'wearlo_products_cache_v1';
+  const WEARLO_SYNC_RETRIES = 3;
 
-  async function syncProductsFromSheet() {
+  function readSheetValue(row, keys) {
+    for (const key of keys) {
+      const value = row && row[key];
+      if (value !== undefined && value !== null && String(value).trim() !== '') return String(value).trim();
+    }
+    return '';
+  }
+
+  function safeWebUrl(value) {
+    if (!value) return '';
     try {
-      const res = await fetch(SHEET_JSON_URL);
-      if (!res.ok) return;
-      const rows = await res.json();
-      let added = 0;
-
-      rows.forEach((row, idx) => {
-        const name = String(row['Product Name'] || row['Name'] || Object.values(row)[0] || '').trim();
-        const rawCat = String(row['Category'] || Object.values(row)[1] || '').trim();
-        const rawPrice = String(row['Price'] || Object.values(row)[2] || '').replace(/[₹,\s]/g, '');
-        const image = String(row['Image'] || row['Image URL'] || Object.values(row)[3] || '').trim();
-        const link = String(row['Link'] || row['URL'] || Object.values(row)[4] || '').trim();
-
-        if (!name || name.startsWith('WEARLO') || name.startsWith('T-Shirts & Jeans') || name === 'Product Name' || name === 'Total' || !rawPrice || isNaN(Number(rawPrice))) return;
-
-        const isTee = rawCat.toLowerCase().includes('tee') || rawCat.toLowerCase().includes('shirt');
-        const existing = PRODUCTS.find(x => x.name.toLowerCase() === name.toLowerCase());
-        const item = {
-          id: existing ? existing.id : 'sheet_' + (idx + 1),
-          name: name,
-          brand: 'WEARLO',
-          category: 'Clothing',
-          subCategory: isTee ? 'Oversized T-shirts' : 'Baggy Jeans',
-          rackType: isTee ? 'Tees' : 'Bottoms',
-          style: 'Streetwear',
-          color: 'Neutral',
-          price: Number(rawPrice),
-          originalPrice: null,
-          retailer: 'WEARLO Partner',
-          isNew: true,
-          trending: true,
-          image: image || 'https://placehold.co/800x1000/E8E2D9/525252?text=WEARLO',
-          description: 'Curated from WEARLO live catalog.',
-          url: link || '#'
-        };
-        if (existing) Object.assign(existing, item);
-        else PRODUCTS.push(item);
-        added++;
-      });
-
-      if (added > 0 && typeof renderApp === 'function') renderApp();
-    } catch (err) {
-      console.warn('Sheet sync skipped:', err);
+      const parsed = new URL(String(value).trim());
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
+    } catch (_) {
+      return '';
     }
   }
 
+  function stableProductId(value, fallbackName) {
+    const raw = String(value || '').trim();
+    if (raw) return raw.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+    const slug = String(fallbackName || 'product').toLowerCase()
+      .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    return 'sheet_' + (slug || 'product');
+  }
+
+  function parseSheetProduct(row, index) {
+    const name = readSheetValue(row, ['Product Name', 'Name', 'Title']);
+    const priceText = readSheetValue(row, ['Price', 'Current Price', 'Selling Price']).replace(/[₹,\s]/g, '');
+    const price = Number(priceText);
+    if (!name || !Number.isFinite(price) || price <= 0) return null;
+
+    const rawCategory = readSheetValue(row, ['Category', 'Main Category']).toLowerCase();
+    const subCategory = readSheetValue(row, ['Subcategory', 'Sub Category', 'Product Type', 'Type']);
+    const category = rawCategory.includes('shoe') || rawCategory.includes('footwear') || rawCategory.includes('sneaker')
+      ? 'Footwear'
+      : rawCategory.includes('accessor') || rawCategory.includes('watch') || rawCategory.includes('bag')
+        ? 'Accessories' : (rawCategory ? 'Clothing' : 'Clothing');
+    const brand = readSheetValue(row, ['Brand', 'Brand Name', 'Retailer']) || 'WEARLO Partner';
+    const image = safeWebUrl(readSheetValue(row, ['Image URL', 'Image', 'Photo']));
+    const url = safeWebUrl(readSheetValue(row, ['Product URL', 'Link', 'URL', 'Affiliate Link']));
+    const originalPriceText = readSheetValue(row, ['Original Price', 'MRP']).replace(/[₹,\s]/g, '');
+    const originalPrice = Number(originalPriceText);
+    const id = stableProductId(readSheetValue(row, ['Product ID', 'ID', 'SKU']), name);
+    const style = readSheetValue(row, ['Style', 'Aesthetic']) || 'Streetwear';
+    const color = readSheetValue(row, ['Color', 'Colour']) || 'Neutral';
+    const description = readSheetValue(row, ['Description', 'Details']) || 'Curated from the WEARLO catalogue.';
+    const flag = value => /^(true|yes|1|y)$/i.test(String(value || '').trim());
+
+    return {
+      id, name, brand, category,
+      subCategory: subCategory || (category === 'Footwear' ? 'Shoes' : category === 'Accessories' ? 'Accessories' : 'Clothing'),
+      rackType: category === 'Footwear' ? 'Shoes' : category === 'Accessories' ? 'Accessories' : 'Clothing',
+      style, color, price,
+      originalPrice: Number.isFinite(originalPrice) && originalPrice > price ? originalPrice : null,
+      retailer: brand,
+      isNew: flag(readSheetValue(row, ['New', 'Is New'])) || true,
+      trending: row && (row.Trending !== undefined || row['Trending Now'] !== undefined)
+        ? flag(readSheetValue(row, ['Trending', 'Trending Now'])) : true,
+      image: image || 'https://placehold.co/800x1000/E8E2D9/525252?text=WEARLO',
+      description, url: url || '#'
+    };
+  }
+
+  function loadCachedProducts() {
+    try {
+      const raw = localStorage.getItem(WEARLO_PRODUCTS_CACHE_KEY);
+      if (!raw) return false;
+      const cache = JSON.parse(raw);
+      if (!cache || !Array.isArray(cache.products) || !cache.products.length) return false;
+      const valid = cache.products.filter(p => p && p.id && p.name && Number.isFinite(Number(p.price)));
+      if (!valid.length) return false;
+      PRODUCTS.splice(0, PRODUCTS.length, ...valid);
+      window.WEARLO_SYNC_STATUS = { state: 'cached', updatedAt: cache.updatedAt || null, count: valid.length };
+      return true;
+    } catch (error) {
+      console.warn('WEARLO cache could not be read:', error);
+      return false;
+    }
+  }
+
+  function saveProductsCache(products) {
+    try {
+      localStorage.setItem(WEARLO_PRODUCTS_CACHE_KEY, JSON.stringify({
+        updatedAt: new Date().toISOString(),
+        products
+      }));
+      return true;
+    } catch (error) {
+      console.warn('WEARLO cache could not be saved:', error);
+      return false;
+    }
+  }
+
+  async function fetchSheetRows() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(SHEET_JSON_URL, { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('Google Sheets returned HTTP ' + response.status);
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error('Google Sheets response was not a product list');
+      return rows;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function syncProductsFromSheet() {
+    let lastError = null;
+    for (let attempt = 1; attempt <= WEARLO_SYNC_RETRIES; attempt++) {
+      try {
+        const rows = await fetchSheetRows();
+        const products = [];
+        const seen = new Set();
+        rows.forEach((row, index) => {
+          const product = parseSheetProduct(row, index);
+          if (!product || seen.has(product.id)) return;
+          seen.add(product.id);
+          products.push(product);
+        });
+        if (!products.length) throw new Error('No valid products found; existing catalogue was kept');
+
+        PRODUCTS.splice(0, PRODUCTS.length, ...products);
+        saveProductsCache(products);
+        window.WEARLO_SYNC_STATUS = { state: 'synced', count: products.length, updatedAt: new Date().toISOString() };
+        if (typeof renderApp === 'function') renderApp();
+        console.info('WEARLO catalogue synced:', products.length, 'products');
+        return true;
+      } catch (error) {
+        lastError = error;
+        console.warn('WEARLO sync attempt ' + attempt + ' failed:', error);
+        if (attempt < WEARLO_SYNC_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+        }
+      }
+    }
+
+    const restored = loadCachedProducts();
+    window.WEARLO_SYNC_STATUS = {
+      state: restored ? 'cached-after-error' : 'error',
+      count: PRODUCTS.length,
+      message: lastError ? lastError.message : 'Unknown sync error'
+    };
+    console.error('WEARLO Google Sheets sync failed after retries:', lastError);
+    if (typeof renderApp === 'function') renderApp();
+    return false;
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(syncProductsFromSheet, 300);
+    syncProductsFromSheet();
   });
 </script>
-  
-  
-</body>
-</html>
