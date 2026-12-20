@@ -403,7 +403,6 @@
     // ---------- DEMO PRODUCT CATALOG (Wired to AFFILIATE_LINKS) ----------
     // Live catalogue is loaded from Google Sheets; cached products are restored before first render.
     const PRODUCTS = [];
-    PRODUCTS.length = 0;
     
 
     // ---------- SHOP THE LOOK: 4 Curated Outfits ----------
@@ -1519,7 +1518,7 @@
                     </div>
                   </button>
                 `).join('')}
-              </div>
+              </div>` : `<div class="rounded-2xl border border-white/15 bg-white/5 p-8 text-center text-sm text-neutral-300">Your live T-shirt collection will appear here as soon as the catalogue sync completes.</div>`}
             </div>
           </div>
         </div>
