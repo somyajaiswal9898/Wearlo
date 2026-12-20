@@ -1887,5 +1887,77 @@
       renderApp();
     });
   </script>
+  <!-- ===== LIVE GOOGLE SHEET SYNC (WEARLO Products & Links) ===== -->
+<script>
+  const WEARLO_SHEET_CSV = 'https://docs.google.com/spreadsheets/d/1aHx8sCRVdINNQgck5cINmDQJMCD3F_NyZqh10vkRDWE/export?format=csv';
+
+  function parseCSVLine(line) {
+    const result = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { result.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    result.push(cur.trim());
+    return result;
+  }
+
+  async function syncProductsFromSheet() {
+    try {
+      const res = await fetch(WEARLO_SHEET_CSV);
+      if (!res.ok) return;
+      const text = await res.text();
+      const rows = text.split(/\r?\n/).filter(r => r.trim());
+      let added = 0;
+
+      for (const row of rows) {
+        const cols = parseCSVLine(row);
+        const name = cols[0] || '';
+        const rawCat = (cols[1] || '').trim();
+        const rawPrice = (cols[2] || '').replace(/[₹,\s]/g, '');
+        const image = cols[3] || '';
+        const link = cols[4] || '';
+
+        if (!name || name.startsWith('WEARLO') || name.startsWith('T-Shirts & Jeans') || name === 'Product Name' || name === 'Total' || !rawPrice || isNaN(Number(rawPrice))) continue;
+
+        const isTee = rawCat.toLowerCase().includes('tee') || rawCat.toLowerCase().includes('shirt');
+        const existing = PRODUCTS.find(p => p.name.toLowerCase() === name.toLowerCase());
+        const item = {
+          id: existing ? existing.id : 'sheet_' + (added + 1),
+          name,
+          brand: 'WEARLO',
+          category: 'Clothing',
+          subCategory: isTee ? 'Oversized T-shirts' : 'Baggy Jeans',
+          rackType: isTee ? 'Tees' : 'Bottoms',
+          style: 'Streetwear',
+          color: 'Neutral',
+          price: Number(rawPrice),
+          originalPrice: null,
+          retailer: 'WEARLO Partner',
+          isNew: true,
+          trending: true,
+          image: image || 'https://placehold.co/800x1000/E8E2D9/525252?text=WEARLO',
+          description: 'Curated from WEARLO live catalog.',
+          url: link || '#'
+        };
+
+        if (existing) Object.assign(existing, item);
+        else PRODUCTS.push(item);
+        added++;
+      }
+
+      if (added > 0 && typeof renderApp === 'function') renderApp();
+    } catch (err) {
+      console.warn('Sheet sync skipped:', err);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(syncProductsFromSheet, 300);
+  });
+</script>
+  
 </body>
 </html>
