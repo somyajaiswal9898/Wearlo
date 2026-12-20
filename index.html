@@ -76,15 +76,23 @@
       animation: hotspotPulse 2.2s infinite;
     }
 
-    /* 3D Showroom Prototype Perspective Rack */
+    /* Interactive 3D showroom rack */
     .showroom-stage {
-      perspective: 1400px;
+      perspective: 1200px;
+      touch-action: pan-y;
+      cursor: grab;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
     }
+    .showroom-stage.is-dragging { cursor: grabbing; transition: none; }
     .hanger-card {
       transform-style: preserve-3d;
+      backface-visibility: visible;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
     .hanger-card:hover {
+      transform: translateY(-7px) rotateY(-10deg);
       box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.45);
     }
 
@@ -206,7 +214,7 @@
       </div>
       <div class="border-t border-borderlight pt-4">
         <p class="text-[11px] font-serif italic text-muted">"Discover your style. Find your fit."</p>
-        <p class="text-[10px] text-muted mt-1">MVP Preview • Demo Data Only</p>
+        <p class="text-[10px] text-muted mt-1">Curated fashion discovery</p>
       </div>
     </aside>
   </div>
@@ -232,7 +240,7 @@
             <li><button onclick="navigateTo('looks')" class="hover:text-white transition">Shop the Look</button></li>
             <li><button onclick="navigateTo('categories')" class="hover:text-white transition">Categories</button></li>
             <li><button onclick="navigateTo('brands')" class="hover:text-white transition">Brand Directory</button></li>
-            <li><button onclick="navigateTo('showroom')" class="hover:text-white transition">3D Showroom Prototype</button></li>
+            <li><button onclick="navigateTo('showroom')" class="hover:text-white transition">3D Showroom</button></li>
             <li><button onclick="navigateTo('contact')" class="hover:text-white transition">Contact Us</button></li>
           </ul>
         </div>
@@ -942,7 +950,7 @@
           <div class="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-beige-light border border-borderlight/70">
             ${imgTag(p.image, p.name, 'w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out')}
             <div class="absolute top-3 left-3 flex flex-col gap-1.5">
-              <span class="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-medium uppercase tracking-wider text-obsidian">Demo Preview</span>
+              
               ${discount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-obsidian text-white text-[10px] font-semibold w-fit">-${discount}%</span>` : ''}
             </div>
             <button onclick="toggleProductWishlist('${p.id}', event)" aria-label="Save to wishlist" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center hover:bg-white transition shadow-xs">
@@ -971,11 +979,7 @@
       const trending = PRODUCTS.filter(p => p.trending).slice(0, 6);
       return `
         <div class="view-enter">
-          <!-- Subtle MVP Disclosure Bar -->
-          <div class="bg-beige-light border-b border-borderlight px-4 py-2 text-center text-[11px] text-neutral-700 tracking-wide">
-            <span class="font-semibold uppercase tracking-wider mr-1">MVP Preview:</span>
-            Demo products &amp; prices. External links are placeholders until affiliate approval.
-          </div>
+          
 
           <!-- Full-Bleed Editorial Hero -->
           <section class="relative w-full min-h-[78vh] sm:min-h-[84vh] flex items-end bg-obsidian overflow-hidden">
@@ -1071,7 +1075,7 @@
           <!-- Featured Brands Strip -->
           <section class="border-y border-borderlight bg-white py-10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <p class="text-center text-[10px] uppercase tracking-[0.26em] text-muted mb-6">Featured Brands (Demo Directory — No Official Partnership)</p>
+              <p class="text-center text-[10px] uppercase tracking-[0.26em] text-muted mb-6">Featured Brands (Brand Directory)</p>
               <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
                 ${BRANDS.slice(0, 6).map(b => `
                   <button onclick="navigateTo('explore', { brand: '${b.name}', category: 'All', style: 'All' })" class="font-serif text-xl sm:text-2xl text-neutral-400 hover:text-obsidian transition">${b.name}</button>
@@ -1084,7 +1088,7 @@
           <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
             <div class="relative rounded-3xl bg-obsidian text-white overflow-hidden px-6 py-14 sm:px-14 sm:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div class="max-w-xl relative z-10">
-                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-beige text-[10px] font-semibold uppercase tracking-[0.2em] mb-4">Signature Prototype</span>
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-beige text-[10px] font-semibold uppercase tracking-[0.2em] mb-4">WEARLO EDIT</span>
                 <h2 class="font-serif text-3xl sm:text-5xl font-semibold leading-tight">Step Into the Digital Showroom.</h2>
                 <p class="text-sm text-neutral-300 mt-4 leading-relaxed">
                   Browse garments on an interactive virtual rack with CSS 3D perspective &amp; tilt inspection. Swipe through curated pieces and jump directly to retailer details.
@@ -1385,6 +1389,16 @@
       `;
     }
 
+    function getRealProductUrl(value) {
+      const url = safeWebUrl(value);
+      if (!url) return '';
+      try {
+        const host = new URL(url).hostname.toLowerCase();
+        if (host === 'example.com' || host.endsWith('.example.com') || host === 'placehold.co') return '';
+        return url;
+      } catch (_) { return ''; }
+    }
+
     // ---------- PRODUCT DETAIL MODAL ----------
     function openProductModal(id) {
       const p = PRODUCTS.find(x => x.id === id);
@@ -1392,6 +1406,7 @@
       const saved = state.wishlistProducts.includes(p.id);
       const discount = p.originalPrice ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
       const similar = PRODUCTS.filter(x => x.id !== p.id && (x.style === p.style || x.category === p.category)).slice(0, 3);
+      const shopUrl = getRealProductUrl(p.url);
       const content = document.getElementById('product-modal-content');
 
       content.innerHTML = `
@@ -1420,7 +1435,7 @@
               </div>
             </div>
             <div class="mt-6 flex gap-3">
-              <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-center text-xs font-semibold uppercase tracking-[0.14em] hover:bg-neutral-800 transition">Shop Now</a>
+              ${shopUrl ? `<a href="${shopUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-center text-xs font-semibold uppercase tracking-[0.14em] hover:bg-neutral-800 transition">Shop at Retailer</a>` : `<button type="button" disabled title="A verified retailer link has not been added yet" class="flex-1 py-3.5 rounded-full bg-neutral-200 text-neutral-500 text-center text-xs font-semibold uppercase tracking-[0.14em] cursor-not-allowed">Retailer link unavailable</button>`}
               <button onclick="toggleProductWishlist('${p.id}', event); openProductModal('${p.id}');" class="px-5 py-3.5 rounded-full border border-obsidian text-xs font-semibold uppercase tracking-[0.12em] hover:bg-beige-light transition">
                 ${saved ? 'Saved' : 'Save'}
               </button>
@@ -1668,7 +1683,7 @@
       return `
         <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <div class="mb-8">
-            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Demo Directory</p>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Brand Directory</p>
             <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Brands</h1>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -1705,13 +1720,21 @@
               <div>
                 <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-beige text-[10px] font-semibold uppercase tracking-[0.22em] mb-3 border border-white/10">3D Studio Rack</span>
                 <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">T-Shirt Showroom</h1>
-                <p class="text-sm text-neutral-400 mt-2 max-w-lg">Only T-shirts hanging in our virtual 3D room. Tap any tee to inspect &amp; shop.</p>
+                <p class="text-sm text-neutral-400 mt-2 max-w-lg">Drag to rotate the showroom, swipe to browse, or select a garment to inspect its details.</p>
               </div>
               <span class="text-[11px] uppercase tracking-[0.18em] text-beige/80">${displayTees.length} Hanging Tees</span>
             </div>
 
-            <!-- 3D Hanging Garment Rail -->
+            <!-- Interactive 3D Hanging Garment Rail -->
             <div class="relative pt-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-400">Drag / swipe to rotate the rack</p>
+                <div class="flex gap-2">
+                  <button type="button" onclick="rotateShowroom(-18)" class="rounded-full border border-white/25 px-4 py-2 text-xs hover:bg-white/10" aria-label="Rotate showroom left">← Rotate</button>
+                  <button type="button" onclick="resetShowroomRotation()" class="rounded-full border border-white/25 px-4 py-2 text-xs hover:bg-white/10">Reset view</button>
+                  <button type="button" onclick="rotateShowroom(18)" class="rounded-full border border-white/25 px-4 py-2 text-xs hover:bg-white/10" aria-label="Rotate showroom right">Rotate →</button>
+                </div>
+              </div>
               <!-- Ceiling Suspension Wires -->
               <div class="hidden sm:flex justify-between px-16 -mb-1">
                 <div class="w-[1px] h-10 bg-gradient-to-b from-transparent via-neutral-500 to-beige/70"></div>
@@ -1721,9 +1744,9 @@
               <div class="h-2 w-full rounded-full bg-gradient-to-r from-neutral-800 via-[#E8E2D9] to-neutral-800 shadow-[0_8px_28px_rgba(232,226,217,0.28)]"></div>
 
               <!-- Hanging T-Shirts Row -->
-              <div class="showroom-stage flex gap-10 sm:gap-14 overflow-x-auto no-scrollbar pb-16 pt-2 px-4 sm:px-10 snap-x">
+              <div id="showroom-stage" class="showroom-stage flex gap-10 sm:gap-14 overflow-x-auto no-scrollbar pb-16 pt-2 px-4 sm:px-10 snap-x" onpointerdown="showroomPointerDown(event)" onpointermove="showroomPointerMove(event)" onpointerup="showroomPointerUp(event)" onpointercancel="showroomPointerUp(event)" onwheel="showroomWheel(event)">
                 ${displayTees.map(p => `
-                  <div onclick="openProductModal('${p.id}')" class="hanger-card snap-center shrink-0 w-52 sm:w-64 cursor-pointer group flex flex-col items-center">
+                  <button type="button" onclick="openProductModal('${p.id}')" class="hanger-card snap-center shrink-0 w-52 sm:w-64 cursor-pointer group flex flex-col items-center text-left">
                     <!-- Metal Hook -->
                     <div class="w-1 h-7 bg-gradient-to-b from-[#E8E2D9] to-neutral-500 rounded-full"></div>
                     <!-- Minimal Wooden Hanger Shoulders -->
@@ -1754,6 +1777,49 @@
           </div>
         </div>
       `;
+    }
+
+    // ---------- 3D SHOWROOM INTERACTION ----------
+    const showroomRotation = { angle: 0, startX: 0, startAngle: 0, dragging: false, pointerId: null };
+    function applyShowroomRotation() {
+      const stage = document.getElementById('showroom-stage');
+      if (stage) stage.style.transform = 'rotateY(' + showroomRotation.angle + 'deg)';
+    }
+    function rotateShowroom(delta) {
+      showroomRotation.angle = Math.max(-55, Math.min(55, showroomRotation.angle + delta));
+      applyShowroomRotation();
+    }
+    function resetShowroomRotation() {
+      showroomRotation.angle = 0;
+      applyShowroomRotation();
+    }
+    function showroomPointerDown(event) {
+      if (event.target.closest('button')) return;
+      const stage = document.getElementById('showroom-stage');
+      if (!stage) return;
+      showroomRotation.dragging = true;
+      showroomRotation.pointerId = event.pointerId;
+      showroomRotation.startX = event.clientX;
+      showroomRotation.startAngle = showroomRotation.angle;
+      stage.classList.add('is-dragging');
+      stage.setPointerCapture?.(event.pointerId);
+    }
+    function showroomPointerMove(event) {
+      if (!showroomRotation.dragging || event.pointerId !== showroomRotation.pointerId) return;
+      const delta = (event.clientX - showroomRotation.startX) * 0.35;
+      showroomRotation.angle = Math.max(-55, Math.min(55, showroomRotation.startAngle + delta));
+      applyShowroomRotation();
+    }
+    function showroomPointerUp(event) {
+      if (!showroomRotation.dragging || (event.pointerId !== undefined && event.pointerId !== showroomRotation.pointerId)) return;
+      showroomRotation.dragging = false;
+      showroomRotation.pointerId = null;
+      document.getElementById('showroom-stage')?.classList.remove('is-dragging');
+    }
+    function showroomWheel(event) {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      rotateShowroom(event.deltaY > 0 ? -3 : 3);
     }
 
     // ---------- VIEW: WISHLIST ----------
@@ -1829,7 +1895,7 @@
               <div class="space-y-4 text-sm text-neutral-300">
                 <div>
                   <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Email</p>
-                  <p class="text-white font-medium mt-0.5">hello@wearlo.in (Demo)</p>
+                  <p class="text-white font-medium mt-0.5">hello@wearlo.in</p>
                 </div>
                 <div>
                   <p class="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Instagram</p>
@@ -1847,7 +1913,7 @@
             </div>
 
             <!-- Contact Form -->
-            <form onsubmit="event.preventDefault(); showToast('Message sent! (Demo)'); this.reset();" class="md:col-span-7 bg-white rounded-3xl border border-borderlight p-7 sm:p-8 space-y-5">
+            <form onsubmit="event.preventDefault(); showToast('Contact form is not connected yet. Please email hello@wearlo.in');" class="md:col-span-7 bg-white rounded-3xl border border-borderlight p-7 sm:p-8 space-y-5">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Your Name</label>
