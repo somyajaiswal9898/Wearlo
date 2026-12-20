@@ -1746,7 +1746,7 @@
               <!-- Hanging T-Shirts Row -->
               <div id="showroom-stage" class="showroom-stage flex gap-10 sm:gap-14 overflow-x-auto no-scrollbar pb-16 pt-2 px-4 sm:px-10 snap-x" onpointerdown="showroomPointerDown(event)" onpointermove="showroomPointerMove(event)" onpointerup="showroomPointerUp(event)" onpointercancel="showroomPointerUp(event)" onwheel="showroomWheel(event)">
                 ${displayTees.map(p => `
-                  <button type="button" onclick="openProductModal('${p.id}')" class="hanger-card snap-center shrink-0 w-52 sm:w-64 cursor-pointer group flex flex-col items-center text-left">
+                  <button type="button" onclick="openShowroomProduct('${p.id}', event)" class="hanger-card snap-center shrink-0 w-52 sm:w-64 cursor-pointer group flex flex-col items-center text-left">
                     <!-- Metal Hook -->
                     <div class="w-1 h-7 bg-gradient-to-b from-[#E8E2D9] to-neutral-500 rounded-full"></div>
                     <!-- Minimal Wooden Hanger Shoulders -->
@@ -1770,7 +1770,7 @@
                       <h3 class="text-xs sm:text-sm font-medium text-white truncate max-w-[13rem] mt-0.5">${p.name}</h3>
                       <p class="text-xs sm:text-sm font-bold text-beige mt-1">${formatINR(p.price)}</p>
                     </div>
-                  </div>
+                  </button>
                 `).join('')}
               </div>
             </div>
@@ -1780,7 +1780,7 @@
     }
 
     // ---------- 3D SHOWROOM INTERACTION ----------
-    const showroomRotation = { angle: 0, startX: 0, startAngle: 0, dragging: false, pointerId: null };
+    const showroomRotation = { angle: 0, startX: 0, startAngle: 0, dragging: false, moved: false, pointerId: null };
     function applyShowroomRotation() {
       const stage = document.getElementById('showroom-stage');
       if (stage) stage.style.transform = 'rotateY(' + showroomRotation.angle + 'deg)';
@@ -1797,6 +1797,7 @@
       const stage = document.getElementById('showroom-stage');
       if (!stage) return;
       showroomRotation.dragging = true;
+      showroomRotation.moved = false;
       showroomRotation.pointerId = event.pointerId;
       showroomRotation.startX = event.clientX;
       showroomRotation.startAngle = showroomRotation.angle;
@@ -1805,7 +1806,9 @@
     }
     function showroomPointerMove(event) {
       if (!showroomRotation.dragging || event.pointerId !== showroomRotation.pointerId) return;
-      const delta = (event.clientX - showroomRotation.startX) * 0.35;
+      const distance = event.clientX - showroomRotation.startX;
+      if (Math.abs(distance) > 7) showroomRotation.moved = true;
+      const delta = distance * 0.35;
       showroomRotation.angle = Math.max(-55, Math.min(55, showroomRotation.startAngle + delta));
       applyShowroomRotation();
     }
@@ -1814,6 +1817,15 @@
       showroomRotation.dragging = false;
       showroomRotation.pointerId = null;
       document.getElementById('showroom-stage')?.classList.remove('is-dragging');
+    }
+    function openShowroomProduct(id, event) {
+      if (showroomRotation.moved) {
+        showroomRotation.moved = false;
+        event?.preventDefault();
+        event?.stopPropagation();
+        return;
+      }
+      openProductModal(id);
     }
     function showroomWheel(event) {
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
