@@ -1951,10 +1951,11 @@ remove login modal  <!-- ==================== TOAST NOTIFICATION ===============
     const url = safeWebUrl(readSheetValue(row, ['Product URL', 'Link', 'URL', 'Affiliate Link']));
     const originalPriceText = readSheetValue(row, ['Original Price', 'MRP']).replace(/[₹,\s]/g, '');
     const originalPrice = Number(originalPriceText);
-    const id = stableProductId(readSheetValue(row, ['Product ID', 'ID', 'SKU']), name);
+    const id = stableProductId(readSheetValue(row, ['Product ID', 'ProductID', 'product_id', 'productId', 'ID', 'id', 'SKU']), name);
     const style = readSheetValue(row, ['Style', 'Aesthetic']) || 'Streetwear';
     const color = readSheetValue(row, ['Color', 'Colour']) || 'Neutral';
     const description = readSheetValue(row, ['Description', 'Details']) || 'Curated from the WEARLO catalogue.';
+    const newFlag = readSheetValue(row, ['New', 'Is New', 'is_new']);
     const flag = value => /^(true|yes|1|y)$/i.test(String(value || '').trim());
 
     return {
@@ -1964,7 +1965,7 @@ remove login modal  <!-- ==================== TOAST NOTIFICATION ===============
       style, color, price,
       originalPrice: Number.isFinite(originalPrice) && originalPrice > price ? originalPrice : null,
       retailer: brand,
-      isNew: flag(readSheetValue(row, ['New', 'Is New'])) || true,
+      isNew: newFlag ? flag(newFlag) : true,
       trending: row && (row.Trending !== undefined || row['Trending Now'] !== undefined)
         ? flag(readSheetValue(row, ['Trending', 'Trending Now'])) : true,
       image: image || 'https://placehold.co/800x1000/E8E2D9/525252?text=WEARLO',
@@ -2053,6 +2054,7 @@ remove login modal  <!-- ==================== TOAST NOTIFICATION ===============
       message: lastError ? lastError.message : 'Unknown sync error'
     };
     console.error('WEARLO Google Sheets sync failed after retries:', lastError);
+    if (typeof showToast === 'function') showToast(restored ? 'Using saved catalogue' : 'Catalogue could not load');
     if (typeof renderApp === 'function') renderApp();
     return false;
   }
