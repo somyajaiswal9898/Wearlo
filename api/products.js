@@ -1,0 +1,20 @@
+const { put, list, del } = require('@vercel/blob');
+const crypto = require('crypto');
+const FILE = 'catalogue/products.json';
+const SHEET_URL = 'https://opensheet.elk.sh/1aHx8sCRVdINNQgck5cINmDQJMCD3F_NyZqh10vkRDWE/Sheet1';
+function send(res,status,data){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(data));}
+function safeEqual(a,b){const x=Buffer.from(String(a||'')),y=Buffer.from(String(b||''));return x.length===y.length&&crypto.timingSafeEqual(x,y);}
+function cookie(req){return (req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('wearlo_admin='))?.slice(13)||'';}
+function signature(value){return crypto.createHmac('sha256',process.env.ADMIN_PASSWORD).update(value).digest('hex');}
+function authenticated(req){const token=cookie(req);const parts=token.split('.');return parts.length===2&&safeEqual(parts[1],signature(parts[0]))&&Number(parts[0])>Date.now();}
+async function readCatalogue(){const found=await list({prefix:FILE,limit:10});const item=found.blobs.find(x=>x.pathname===FILE);if(!item){const r=await fetch(SHEET_URL,{cache:'no-store'});if(!r.ok)throw Error('Could not read initial Google Sheet catalogue');const rows=await r.json();if(!Array.isArray(rows))throw Error('Invalid Google Sheet response');return rows;}const r=await fetch(item.url,{headers:{Authorization:'Bearer '+process.env.BLOB_READ_WRITE_TOKEN},cache:'no-store'});if(!r.ok)throw Error('Could not read private catalogue');const data=await r.json();if(!Array.isArray(data))throw Error('Stored catalogue is invalid');return data;}
+async function writeCatalogue(rows){const old=await list({prefix:FILE,limit:10});for(const b of old.blobs.filter(x=>x.pathname===FILE))await del(b.url);await put(FILE,JSON.stringify(rows),{access:'private',addRandomSuffix:false,contentType:'application/json',cacheControlMaxAge:0});}
+module.exports=async function handler(req,res){
+ try{
+  if(req.method==='POST'&&req.body?.action==='login'){let body=req.body;if(typeof body==='string')body=JSON.parse(body);if(!process.env.ADMIN_PASSWORD)return send(res,503,{error:'Admin password is not configured'});if(!safeEqual(body?.password,process.env.ADMIN_PASSWORD))return send(res,401,{error:'Incorrect password'});const expiry=Date.now()+7*24*60*60*1000;const value=String(expiry);const token=value+'.'+signature(value);res.setHeader('Set-Cookie','wearlo_admin='+token+'; Path=/api/products; HttpOnly; Secure; SameSite=Strict; Max-Age=604800');return send(res,200,{ok:true});}
+  if(req.method==='POST'&&req.body?.action==='logout'){res.setHeader('Set-Cookie','wearlo_admin=; Path=/api/products; HttpOnly; Secure; SameSite=Strict; Max-Age=0');return send(res,200,{ok:true});}
+  if(req.method==='GET'){const rows=await readCatalogue();return send(res,200,{products:rows});}
+  if(req.method==='PUT'){if(!authenticated(req))return send(res,401,{error:'Please sign in again'});let body=req.body;if(typeof body==='string')body=JSON.parse(body);const rows=body?.products;if(!Array.isArray(rows)||rows.length>5000)return send(res,400,{error:'Invalid product list'});const ids=new Set();for(const p of rows){if(!p||typeof p!=='object'||!String(p['Product ID']||'').trim()||!String(p['Product Name']||'').trim()||!(Number(p.Price)>0))return send(res,400,{error:'Every product needs a unique ID, name and positive price'});const id=String(p['Product ID']).trim();if(ids.has(id))return send(res,400,{error:'Duplicate product ID: '+id});ids.add(id);for(const key of ['Image URL','Product URL'])if(p[key]&&!/^https?:\/\//i.test(String(p[key])))return send(res,400,{error:'Image and product links must start with http:// or https://'});}await writeCatalogue(rows);return send(res,200,{ok:true,count:rows.length});}
+  return send(res,405,{error:'Method not allowed'});
+ }catch(e){return send(res,500,{error:e.message||'Server error'});}
+};
