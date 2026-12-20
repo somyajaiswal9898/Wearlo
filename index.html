@@ -285,121 +285,7 @@
     //  4. Optionally update `brand`, `price` (in INR), `image`, `name`,
     //     and `category`. You do NOT need to touch any HTML or UI code!
     // =========================================================================
-    const AFFILIATE_LINKS = {
-      p1: {
-        name: 'Heavyweight Boxy Oversized Tee',
-        brand: 'Bonkers Corner',
-        category: 'Clothing',
-        price: 899,
-        image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-bonkers-tee'
-      },
-      p2: {
-        name: 'Relaxed Pleated Baggy Cargo',
-        brand: 'H&M India',
-        category: 'Clothing',
-        price: 2299,
-        image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-hm-cargo'
-      },
-      p3: {
-        name: 'Vintage Leather Low-Top Sneakers',
-        brand: 'Comet',
-        category: 'Footwear',
-        price: 4299,
-        image: 'https://images.unsplash.com/photo-1600269452121-4f2416e55c28?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-comet-sneakers'
-      },
-      p4: {
-        name: 'Linen Blend Relaxed Collar Shirt',
-        brand: 'Zara India',
-        category: 'Clothing',
-        price: 2990,
-        image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-zara-linen'
-      },
-      p5: {
-        name: 'Tailored Wide-Leg Pleat Trousers',
-        brand: 'Snitch',
-        category: 'Clothing',
-        price: 1799,
-        image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-snitch-trousers'
-      },
-      p6: {
-        name: 'Minimalist Brushed Steel Watch',
-        brand: 'Titan Minimal',
-        category: 'Accessories',
-        price: 3499,
-        image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-titan-watch'
-      },
-      p7: {
-        name: 'Essential Fleece Drop-Shoulder Hoodie',
-        brand: 'Urban Monkey',
-        category: 'Clothing',
-        price: 1999,
-        image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-urban-hoodie'
-      },
-      p8: {
-        name: 'Cropped Structured Bomber Jacket',
-        brand: 'Zara India',
-        category: 'Clothing',
-        price: 4990,
-        image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-zara-bomber'
-      },
-      p9: {
-        name: 'Knit Mock-Neck Minimal Sweater',
-        brand: 'Uniqlo India',
-        category: 'Clothing',
-        price: 2490,
-        image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-uniqlo-knit'
-      },
-      p10: {
-        name: 'Washed Charcoal Baggy Denim',
-        brand: 'Levi’s India',
-        category: 'Clothing',
-        price: 3199,
-        image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-levis-baggy'
-      },
-      p11: {
-        name: 'Acetate Rectangular Sunglasses',
-        brand: 'Urban Monkey',
-        category: 'Accessories',
-        price: 999,
-        image: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-um-shades'
-      },
-      p12: {
-        name: 'Classic Embroidered Dad Cap',
-        brand: 'Bonkers Corner',
-        category: 'Accessories',
-        price: 699,
-        image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-bonkers-cap'
-      },
-      p13: {
-        name: 'Chelsea Suede Minimal Boots',
-        brand: 'Zara India',
-        category: 'Footwear',
-        price: 5990,
-        image: 'https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-zara-boots'
-      },
-      p14: {
-        name: 'Structured Leather Crossbody Tote',
-        brand: 'H&M India',
-        category: 'Accessories',
-        price: 1899,
-        image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',
-        link: 'https://example.com/demo-hm-bag'
-      }
-    };
-
+    // Product retailer URLs are provided by the live Google Sheets catalogue.
     // ---------- UTILITY: Format INR ----------
     const formatINR = (num) => '₹' + Number(num).toLocaleString('en-IN');
 
@@ -1564,6 +1450,7 @@
       if (!showroomRotation.dragging || (event.pointerId !== undefined && event.pointerId !== showroomRotation.pointerId)) return;
       showroomRotation.dragging = false;
       showroomRotation.pointerId = null;
+      if (showroomRotation.moved) setTimeout(() => { showroomRotation.moved = false; }, 250);
       document.getElementById('showroom-stage')?.classList.remove('is-dragging');
     }
     function openShowroomProduct(id, event) {
