@@ -1,6 +1,9 @@
 const { put, list, del } = require('@vercel/blob');
 const crypto = require('crypto');
-const FILE = 'catalogue/products.json';\nconst ACTIVITY = 'catalogue/activity.json';\nasync function readBlob(path,fallback=[]){const found=await list({prefix:path,limit:10});const item=found.blobs.find(x=>x.pathname===path);if(!item)return fallback;const r=await fetch(item.url,{headers:{Authorization:'Bearer '+process.env.BLOB_READ_WRITE_TOKEN},cache:'no-store'});if(!r.ok)throw Error('Could not read '+path);return r.json();}\nasync function writeBlob(path,data){const old=await list({prefix:path,limit:10});for(const b of old.blobs.filter(x=>x.pathname===path))await del(b.url);await put(path,JSON.stringify(data),{access:'private',addRandomSuffix:false,contentType:'application/json',cacheControlMaxAge:0});}
+const FILE = 'catalogue/products.json';
+const ACTIVITY = 'catalogue/activity.json';
+async function readBlob(path,fallback=[]){const found=await list({prefix:path,limit:10});const item=found.blobs.find(x=>x.pathname===path);if(!item)return fallback;const r=await fetch(item.url,{headers:{Authorization:'Bearer '+process.env.BLOB_READ_WRITE_TOKEN},cache:'no-store'});if(!r.ok)throw Error('Could not read '+path);return r.json();}
+async function writeBlob(path,data){const old=await list({prefix:path,limit:10});for(const b of old.blobs.filter(x=>x.pathname===path))await del(b.url);await put(path,JSON.stringify(data),{access:'private',addRandomSuffix:false,contentType:'application/json',cacheControlMaxAge:0});}
 const SHEET_URL = 'https://opensheet.elk.sh/1aHx8sCRVdINNQgck5cINmDQJMCD3F_NyZqh10vkRDWE/Sheet1';
 function send(res,status,data){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(data));}
 function safeEqual(a,b){const x=Buffer.from(String(a||'')),y=Buffer.from(String(b||''));return x.length===y.length&&crypto.timingSafeEqual(x,y);}
