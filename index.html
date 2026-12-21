@@ -1066,6 +1066,12 @@
                 ${discount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-obsidian text-white text-[10px] font-semibold">-${discount}%</span>` : ''}
               </div>
               <p class="text-sm text-neutral-600 mt-4 leading-relaxed">${p.description}</p>
+              ${Array.isArray(p.sizes) && p.sizes.length ? `
+                <section class="mt-6" aria-label="Available sizes">
+                  <div class="flex items-center justify-between gap-3 mb-3"><h3 class="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Available sizes</h3><span class="text-[10px] text-muted">Check retailer for latest stock</span></div>
+                  <div class="flex flex-wrap gap-2">${p.sizes.map(size => `<span class="min-w-11 px-3.5 py-2.5 rounded-xl border border-borderlight bg-white text-center text-xs font-semibold text-obsidian">${size}</span>`).join('')}</div>
+                </section>
+              ` : `<div class="mt-5 rounded-xl border border-borderlight bg-beige-light/60 px-4 py-3 text-xs text-muted">Size availability has not been added for this product yet. Check the retailer's product page.</div>`}
               <div class="mt-5 p-3.5 rounded-2xl bg-beige-light text-xs text-neutral-700 space-y-1">
                 <div class="flex justify-between"><span>Category</span><strong class="text-obsidian">${p.category} • ${p.subCategory}</strong></div>
                 <div class="flex justify-between"><span>Color</span><strong class="text-obsidian">${p.color}</strong></div>
@@ -1672,6 +1678,8 @@
     const style = readSheetValue(row, ['Style', 'Aesthetic']) || 'Streetwear';
     const color = readSheetValue(row, ['Color', 'Colour']) || 'Neutral';
     const description = readSheetValue(row, ['Description', 'Details']) || 'Curated from the WEARLO catalogue.';
+    const sizesText = readSheetValue(row, ['Available Sizes', 'Sizes', 'Size']);
+    const sizes = sizesText.split(/[,|]/).map(size => size.trim()).filter(Boolean);
     const newFlag = readSheetValue(row, ['New', 'Is New', 'is_new']);
     const flag = value => /^(true|yes|1|y)$/i.test(String(value || '').trim());
 
@@ -1679,7 +1687,7 @@
       id, name, brand, category,
       subCategory: subCategory || (category === 'Footwear' ? 'Shoes' : category === 'Accessories' ? 'Accessories' : 'Clothing'),
       rackType: category === 'Footwear' ? 'Shoes' : category === 'Accessories' ? 'Accessories' : 'Clothing',
-      style, color, price,
+      style, color, price, sizes,
       originalPrice: Number.isFinite(originalPrice) && originalPrice > price ? originalPrice : null,
       retailer: brand,
       isNew: newFlag ? flag(newFlag) : true,
