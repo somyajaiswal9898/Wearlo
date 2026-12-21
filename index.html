@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WEARLO — Discover Your Style. Find Your Fit.</title>
+  <title>WEARLO — Discover Your Style. Find Your Fit.</title>\n  <meta name="theme-color" content="#28170d" />\n  <link rel="icon" type="image/svg+xml" href="./wearlo-logo.svg" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,12 +19,12 @@
       theme: {
         extend: {
           colors: {
-            obsidian: '#0A0A0A',
-            offwhite: '#FAFAFA',
-            beige: '#E8E2D9',
-            'beige-light': '#F4F1EC',
-            muted: '#737373',
-            borderlight: '#E5E5E5',
+            obsidian: '#28170D',
+            offwhite: '#F8F1E7',
+            beige: '#F1E7D5',
+            'beige-light': '#F7F0E5',
+            muted: '#806F5D',
+            borderlight: '#E4D8C6',
           },
           fontFamily: {
             serif: ['"Playfair Display"', 'Georgia', 'serif'],
@@ -39,8 +39,8 @@
   <style>
     /* Editorial smooth transitions & custom utilities */
     body {
-      background-color: #FAFAFA;
-      color: #0A0A0A;
+      background-color: #F8F1E7;
+      color: #28170D;
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
     }
@@ -192,7 +192,7 @@
     <aside class="relative w-72 max-w-[82vw] h-full bg-white flex flex-col justify-between p-6 shadow-2xl">
       <div>
         <div class="flex items-center justify-between mb-8">
-          <span class="font-serif text-2xl font-bold tracking-tight">WEARLO</span>
+          <img src="./wearlo-logo.svg" alt="WEARLO" class="h-14 w-[76px] rounded-md object-cover" />
           <button onclick="toggleMobileDrawer(false)" class="p-2 -mr-2 rounded-full hover:bg-beige-light">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
