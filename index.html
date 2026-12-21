@@ -23,7 +23,7 @@
           colors: {
             obsidian: '#28170D',
             offwhite: '#F8F1E7',
-            beige: '#F1E7D5',
+            beige: '#DCCBB0',
             'beige-light': '#F7F0E5',
             muted: '#806F5D',
             borderlight: '#E4D8C6',
@@ -297,7 +297,7 @@
     
 
     // ---------- SHOP THE LOOK: 4 Curated Outfits ----------
-    const LOOKS = [
+    let LOOKS = [
       {
         id: 'l1',
         title: 'Mumbai Streetwear',
@@ -350,6 +350,8 @@
         ]
       }
     ];
+
+    const SHOWROOM_CONFIG = { title:'T-Shirt Showroom', subtitle:'Drag to rotate the showroom, swipe to browse, or select a garment to inspect its details.', productIds:[] };
 
     // ---------- BRANDS DIRECTORY (Demo — No Official Partnership Claimed) ----------
     const BRANDS = [
@@ -1343,7 +1345,7 @@
     // ---------- VIEW: INTERACTIVE 3D SHOWROOM ----------
     function renderShowroom() {
       const teeItems = PRODUCTS.filter(p => p.rackType === 'Tees' || String(p.subCategory || '').toLowerCase().includes('t-shirt') || String(p.subCategory || '').toLowerCase().includes('shirt'));
-      const displayTees = teeItems;
+      const displayTees = SHOWROOM_CONFIG.productIds?.length ? PRODUCTS.filter(p => SHOWROOM_CONFIG.productIds.includes(p.id)) : teeItems;
 
       return `
         <div class="view-enter relative bg-[#0B0B0D] text-white min-h-[85vh] overflow-hidden py-10 sm:py-14">
@@ -1355,8 +1357,8 @@
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div>
                 <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-beige text-[10px] font-semibold uppercase tracking-[0.22em] mb-3 border border-white/10">3D Studio Rack</span>
-                <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">T-Shirt Showroom</h1>
-                <p class="text-sm text-neutral-400 mt-2 max-w-lg">Drag to rotate the showroom, swipe to browse, or select a garment to inspect its details.</p>
+                <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">${SHOWROOM_CONFIG.title || "T-Shirt Showroom"}</h1>
+                <p class="text-sm text-neutral-400 mt-2 max-w-lg">${SHOWROOM_CONFIG.subtitle || "Drag to rotate the showroom, swipe to browse, or select a garment to inspect its details."}</p>
               </div>
               <span class="text-[11px] uppercase tracking-[0.18em] text-beige/80">${displayTees.length} Hanging Tees</span>
             </div>
@@ -1736,7 +1738,7 @@
     let lastError = null;
     for (let attempt = 1; attempt <= WEARLO_SYNC_RETRIES; attempt++) {
       try {
-        let rows; try { const live = await fetch('/api/products', { cache: 'no-store' }); if (!live.ok) throw new Error('Live API unavailable'); const payload = await live.json(); if (!Array.isArray(payload.products)) throw new Error('Invalid live catalogue'); rows = payload.products; } catch (apiError) { console.warn('WEARLO live storage unavailable; trying original Sheet:', apiError); rows = await fetchSheetRows(); }
+        let rows; try { const live = await fetch('/api/products', { cache: 'no-store' }); if (!live.ok) throw new Error('Live API unavailable'); const payload = await live.json(); if (!Array.isArray(payload.products)) throw new Error('Invalid live catalogue'); rows = payload.products; if (Array.isArray(payload.looks) && payload.looks.length) LOOKS.splice(0, LOOKS.length, ...payload.looks); if (payload.showroom && typeof payload.showroom === 'object') Object.assign(SHOWROOM_CONFIG, payload.showroom); } catch (apiError) { console.warn('WEARLO live storage unavailable; trying original Sheet:', apiError); rows = await fetchSheetRows(); }
         const products = [];
         const seen = new Set();
         rows.forEach((row, index) => {
