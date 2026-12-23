@@ -4,7 +4,8 @@ const FILE = 'catalogue/products.json';
 const ACTIVITY = 'catalogue/activity.json';
 const LOOKS_FILE = 'catalogue/looks.json';
 const SHOWROOM_FILE = 'catalogue/showroom.json';
-const CREATOR_LOOKS_FILE = 'catalogue/creator-looks.json';\nconst SOFT_LOOKS_FILE = 'catalogue/soft-looks.json';
+const CREATOR_LOOKS_FILE = 'catalogue/creator-looks.json';
+const SOFT_LOOKS_FILE = 'catalogue/soft-looks.json';
 const CREATOR_APPS_FILE = 'catalogue/creator-applications.json';
 async function readBlob(path,fallback=[]){const found=await list({prefix:path,limit:10});const item=found.blobs.find(x=>x.pathname===path);if(!item)return fallback;const r=await fetch(item.url,{headers:{Authorization:'Bearer '+process.env.BLOB_READ_WRITE_TOKEN},cache:'no-store'});if(!r.ok)throw Error('Could not read '+path);return r.json();}
 async function writeBlob(path,data){const old=await list({prefix:path,limit:10});for(const b of old.blobs.filter(x=>x.pathname===path))await del(b.url);await put(path,JSON.stringify(data),{access:'private',addRandomSuffix:false,contentType:'application/json',cacheControlMaxAge:0});}
