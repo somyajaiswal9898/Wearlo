@@ -164,6 +164,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-start sm:justify-center gap-6 sm:gap-10 overflow-x-auto no-scrollbar h-11 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
         <button data-nav="home" onclick="navigateTo('home')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Home</button>
         <button data-nav="looks" onclick="navigateTo('looks')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Shop the Look</button>
+        <button data-nav="softLook" onclick="navigateTo('softLook')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Soft Look</button>
         <button data-nav="trending" onclick="navigateTo('trending')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Trending Now</button>
         <button data-nav="showroom" onclick="navigateTo('showroom')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
@@ -1387,7 +1388,8 @@
       const root = document.getElementById('app-root');
       switch (state.view) {
         case 'explore': root.innerHTML = renderExplore(); break;
-        case 'looks': root.innerHTML = renderLooks(); break;\n        case 'softLook': root.innerHTML = renderSoftLook(); break;
+        case 'looks': root.innerHTML = renderLooks(); break;
+        case 'softLook': root.innerHTML = renderSoftLook(); break;
         case 'trending': root.innerHTML = renderTrending(); break;
         case 'filters': root.innerHTML = renderFiltersPage(); break;
         case 'lookDetail': root.innerHTML = renderLookDetail(); break;
