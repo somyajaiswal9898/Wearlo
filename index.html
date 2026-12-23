@@ -354,6 +354,7 @@
     ];
 
     const SHOWROOM_CONFIG = { title:'T-Shirt Showroom', subtitle:'Drag to rotate the showroom, swipe to browse, or select a garment to inspect its details.', productIds:[] };
+    const CREATOR_LOOKS = [];
 
     // ---------- BRANDS DIRECTORY (Demo — No Official Partnership Claimed) ----------
     const BRANDS = [
@@ -891,22 +892,46 @@
     function renderLooks() {
       const filterStyles = ['All', 'Streetwear', 'Old Money', 'Korean', 'Casual'];
       const lf = state.lookFilters;
-
-      let filtered = LOOKS.map(look => {
-        const total = look.items.reduce((sum, i) => sum + (PRODUCTS.find(p => p.id === i.productId)?.price || 0), 0);
-        return { ...look, total };
-      }).filter(l => {
+      const matches = l => {
+        const total = l.items.reduce((sum, i) => sum + (PRODUCTS.find(p => p.id === i.productId)?.price || 0), 0);
         const q = lf.search.toLowerCase();
-        const matchStyle = state.lookStyleFilter === 'All' || l.style === state.lookStyleFilter;
-        const matchSearch = !q || l.title.toLowerCase().includes(q) || l.style.toLowerCase().includes(q) || l.subtitle.toLowerCase().includes(q);
-        const matchPrice = l.total <= lf.maxPrice;
-        return matchStyle && matchSearch && matchPrice;
-      });
-
-      if (lf.sort === 'low') filtered.sort((a, b) => a.total - b.total);
-      if (lf.sort === 'high') filtered.sort((a, b) => b.total - a.total);
-      if (lf.sort === 'pieces') filtered.sort((a, b) => b.items.length - a.items.length);
-
+        return (state.lookStyleFilter === 'All' || l.style === state.lookStyleFilter)
+          && (!q || l.title.toLowerCase().includes(q) || l.style.toLowerCase().includes(q) || l.subtitle.toLowerCase().includes(q) || String(l.creatorName || '').toLowerCase().includes(q))
+          && total <= lf.maxPrice;
+      };
+      const withTotals = list => list.filter(matches).map(l => ({...l,total:l.items.reduce((sum,i)=>sum+(PRODUCTS.find(p=>p.id===i.productId)?.price||0),0)}));
+      const sortLooks = list => {
+        if (lf.sort === 'low') list.sort((a,b)=>a.total-b.total);
+        if (lf.sort === 'high') list.sort((a,b)=>b.total-a.total);
+        if (lf.sort === 'pieces') list.sort((a,b)=>b.items.length-a.items.length);
+        return list;
+      };
+      const filtered = sortLooks(withTotals(LOOKS));
+      const creatorFiltered = sortLooks(withTotals(CREATOR_LOOKS));
+      const card = look => {
+        const saved = state.wishlistLooks.includes(look.id);
+        return `
+          <article onclick="navigateTo('lookDetail', { lookId: '${look.id}' })" class="group cursor-pointer flex flex-col">
+            <div class="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-beige-light border border-borderlight/70">
+              ${imgTag(look.image, look.title, 'w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out')}
+              <div class="absolute top-3 left-3 flex flex-col items-start gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-medium uppercase tracking-wider text-obsidian">${look.style}</span>
+                <span class="px-2.5 py-1 rounded-full bg-obsidian text-white text-[10px] font-semibold">${look.items.length} Pieces</span>
+              </div>
+              <button onclick="toggleLookWishlist('${look.id}', event)" aria-label="Save outfit" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center hover:bg-white transition shadow-xs">
+                <svg class="w-4 h-4 ${saved ? 'fill-obsidian text-obsidian' : 'text-obsidian'}" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" /></svg>
+              </button>
+            </div>
+            <div class="pt-3 flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-muted">
+                <span>${look.creatorName ? 'Creator Look' : 'Complete Outfit'}</span>
+                ${look.creatorName ? `<span class="text-beige-dark">•</span><span class="font-semibold text-obsidian normal-case tracking-normal">by ${look.creatorName}</span>` : ''}
+              </div>
+              <h2 class="text-sm font-medium text-obsidian leading-snug line-clamp-1 group-hover:underline underline-offset-4">${look.title}</h2>
+              <p class="text-sm font-semibold text-obsidian mt-0.5">Est. ${formatINR(look.total)}</p>
+            </div>
+          </article>`;
+      };
       return `
         <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 pb-24">
           <div class="mb-6">
@@ -914,311 +939,23 @@
             <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Shop the Look</h1>
             <p class="text-sm text-muted mt-2 max-w-xl">Don't hunt for individual items. Tap any outfit to inspect interactive hotspots, calculate your total budget in ₹, and shop each piece directly.</p>
           </div>
-
-          <!-- Style Tabs -->
           <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-8">
-            ${filterStyles.map(s => `
-              <button onclick="state.lookStyleFilter='${s}'; renderApp();" class="px-5 py-2 rounded-full text-xs font-medium whitespace-nowrap transition ${state.lookStyleFilter === s ? 'bg-obsidian text-white' : 'bg-white border border-borderlight text-muted hover:text-obsidian'}">
-                ${s}
-              </button>
-            `).join('')}
+            ${filterStyles.map(s => `<button onclick="state.lookStyleFilter='${s}'; renderApp();" class="px-5 py-2 rounded-full text-xs font-medium whitespace-nowrap transition ${state.lookStyleFilter === s ? 'bg-obsidian text-white' : 'bg-white border border-borderlight text-muted hover:text-obsidian'}">${s}</button>`).join('')}
           </div>
-
-          <!-- Complete Outfits Grid (Uniform 4-Column Alignment) -->
-          ${filtered.length ? `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              ${filtered.map(look => {
-                const saved = state.wishlistLooks.includes(look.id);
-                return `
-                  <article onclick="navigateTo('lookDetail', { lookId: '${look.id}' })" class="group cursor-pointer flex flex-col">
-                    <div class="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-beige-light border border-borderlight/70">
-                      ${imgTag(look.image, look.title, 'w-full h-full object-cover group-hover:scale-105 transition duration-500 ease-out')}
-                      <div class="absolute top-3 left-3 flex flex-col gap-1.5">
-                        <span class="px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-medium uppercase tracking-wider text-obsidian">${look.style}</span>
-                        <span class="px-2.5 py-1 rounded-full bg-obsidian text-white text-[10px] font-semibold w-fit">${look.items.length} Pieces</span>
-                      </div>
-                      <button onclick="toggleLookWishlist('${look.id}', event)" aria-label="Save outfit" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center hover:bg-white transition shadow-xs">
-                        <svg class="w-4 h-4 ${saved ? 'fill-obsidian text-obsidian' : 'text-obsidian'}" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
-                        </svg>
-                      </button>
-                    </div>
-                    <div class="pt-3 flex flex-col gap-0.5">
-                      <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-muted">
-                        <span>Complete Outfit</span>
-                        <span>${look.style}</span>
-                      </div>
-                      <h2 class="text-sm font-medium text-obsidian leading-snug line-clamp-1 group-hover:underline underline-offset-4">${look.title}</h2>
-                      <p class="text-sm font-semibold text-obsidian mt-0.5">Est. ${formatINR(look.total)}</p>
-                    </div>
-                  </article>
-                `;
-              }).join('')}
-            </div>
-          ` : `
-            <div class="text-center py-16 bg-white rounded-3xl border border-borderlight">
-              <p class="font-serif text-2xl">No matching outfits found.</p>
-              <p class="text-sm text-muted mt-2">Try increasing your outfit budget or clearing the search.</p>
-              <button onclick="state.lookStyleFilter='All'; state.lookFilters={ search:'', maxPrice:20000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear Filters</button>
-            </div>
-          `}
-
-          <!-- Ajio-Style Sticky Bottom-Right Filter Button (Moves only within this section) -->
-          <div class="sticky bottom-6 z-40 flex justify-end mt-6 pointer-events-none">
-            <button onclick="openFilterPage('looks')" aria-label="Open filters" class="pointer-events-auto flex items-center gap-2 px-5 py-3.5 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em] shadow-2xl border border-white/15 hover:bg-neutral-800 active:scale-95 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12M10 20h4" />
-              </svg>
-              <span>Filter</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    // ---------- VIEW 3A: TRENDING NOW ----------
-    function renderTrending() {
-      const tf = state.trendingFilters;
-      const categories = ['All', 'Clothing', 'Footwear', 'Accessories'];
-      const styles = ['All', 'Streetwear', 'Old Money', 'Minimalist', 'Korean', 'Casual', 'Smart Casual'];
-
-      let trendingList = PRODUCTS.filter(p => {
-        if (!p.trending) return false;
-        const q = tf.search.toLowerCase();
-        const matchSearch = !q || [p.name, p.brand, p.category, p.subCategory, p.color, p.style].some(v => v.toLowerCase().includes(q));
-        const matchCat = tf.category === 'All' || p.category === tf.category;
-        const matchStyle = tf.style === 'All' || p.style === tf.style;
-        const matchPrice = p.price <= tf.maxPrice;
-        return matchSearch && matchCat && matchStyle && matchPrice;
-      });
-
-      if (tf.sort === 'low') trendingList.sort((a, b) => a.price - b.price);
-      if (tf.sort === 'high') trendingList.sort((a, b) => b.price - a.price);
-      if (tf.sort === 'new') trendingList.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
-
-      return `
-        <div class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 pb-24">
-          <div class="mb-8">
-            <p class="text-[11px] uppercase tracking-[0.2em] text-muted mb-1">Most Popular Right Now</p>
-            <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight">Trending Now</h1>
-            <p class="text-sm text-muted mt-2 max-w-xl">Handpicked streetwear, old money, and minimalist pieces trending across Indian Gen Z wardrobes.</p>
-          </div>
-
-          ${trendingList.length ? `
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              ${trendingList.map(renderProductCard).join('')}
-            </div>
-          ` : `
-            <div class="text-center py-16 bg-white rounded-3xl border border-borderlight">
-              <p class="font-serif text-2xl">No matching trending items found.</p>
-              <p class="text-sm text-muted mt-2">Try adjusting your filters or max price.</p>
-              <button onclick="state.trendingFilters={ search:'', category:'All', style:'All', maxPrice:10000, sort:'default' }; renderApp();" class="mt-5 px-6 py-2.5 rounded-full bg-obsidian text-white text-xs font-medium">Clear Filters</button>
-            </div>
-          `}
-
-          <!-- Ajio-Style Sticky Bottom-Right Filter Button (Moves only within this section) -->
-          <div class="sticky bottom-6 z-40 flex justify-end mt-6 pointer-events-none">
-            <button onclick="openFilterPage('trending')" aria-label="Open filters" class="pointer-events-auto flex items-center gap-2 px-5 py-3.5 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em] shadow-2xl border border-white/15 hover:bg-neutral-800 active:scale-95 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M6 12h12M10 20h4" />
-              </svg>
-              <span>Filter</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function getRealProductUrl(value) {
-      const url = safeWebUrl(value);
-      if (!url) return '';
-      try {
-        const host = new URL(url).hostname.toLowerCase();
-        if (host === 'example.com' || host.endsWith('.example.com') || host === 'placehold.co') return '';
-        return url;
-      } catch (_) { return ''; }
-    }
-
-    // ---------- PRODUCT DETAIL MODAL ----------
-    function openProductModal(id) {
-      const p = PRODUCTS.find(x => x.id === id);
-      if (!p) return;
-      const saved = state.wishlistProducts.includes(p.id);
-      const discount = p.originalPrice ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
-      const similar = PRODUCTS.filter(x => x.id !== p.id && (x.style === p.style || x.category === p.category)).slice(0, 3);
-      const shopUrl = getRealProductUrl(p.url);
-      const content = document.getElementById('product-modal-content');
-
-      content.innerHTML = `
-        <button onclick="closeProductModal()" aria-label="Close" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center shadow-sm hover:bg-white transition">✕</button>
-        <div class="grid grid-cols-1 sm:grid-cols-2">
-          <div class="aspect-[3/4] sm:aspect-auto bg-beige-light overflow-hidden">
-            ${imgTag(p.image, p.name, 'w-full h-full object-cover')}
-          </div>
-          <div class="p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.18em] text-muted">
-                <span>${p.brand}</span>
-                <span>${p.style}</span>
-              </div>
-              <h2 class="font-serif text-2xl sm:text-3xl font-semibold mt-1">${p.name}</h2>
-              <div class="flex items-baseline gap-2.5 mt-3">
-                <span class="text-xl font-bold text-obsidian">${formatINR(p.price)}</span>
-                ${p.originalPrice ? `<span class="text-sm text-muted line-through">${formatINR(p.originalPrice)}</span>` : ''}
-                ${discount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-obsidian text-white text-[10px] font-semibold">-${discount}%</span>` : ''}
-              </div>
-              <p class="text-sm text-neutral-600 mt-4 leading-relaxed">${p.description}</p>
-              ${Array.isArray(p.sizes) && p.sizes.length ? `
-                <section class="mt-6" aria-label="Available sizes">
-                  <div class="flex items-center justify-between gap-3 mb-3"><h3 class="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Available sizes</h3><span class="text-[10px] text-muted">Check retailer for latest stock</span></div>
-                  <div class="flex flex-wrap gap-2">${p.sizes.map(size => `<span class="min-w-11 px-3.5 py-2.5 rounded-xl border border-borderlight bg-white text-center text-xs font-semibold text-obsidian">${size}</span>`).join('')}</div>
-                </section>
-              ` : `<div class="mt-5 rounded-xl border border-borderlight bg-beige-light/60 px-4 py-3 text-xs text-muted">Size availability has not been added for this product yet. Check the retailer's product page.</div>`}
-              <div class="mt-5 p-3.5 rounded-2xl bg-beige-light text-xs text-neutral-700 space-y-1">
-                <div class="flex justify-between"><span>Category</span><strong class="text-obsidian">${p.category} • ${p.subCategory}</strong></div>
-                <div class="flex justify-between"><span>Color</span><strong class="text-obsidian">${p.color}</strong></div>
-                <div class="flex justify-between"><span>Retailer</span><strong class="text-obsidian">${p.retailer}</strong></div>
-              </div>
-            </div>
-            <div class="mt-6 flex gap-3">
-              ${shopUrl ? `<a href="${shopUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-center text-xs font-semibold uppercase tracking-[0.14em] hover:bg-neutral-800 transition">Shop at Retailer</a>` : `<button type="button" disabled title="A verified retailer link has not been added yet" class="flex-1 py-3.5 rounded-full bg-neutral-200 text-neutral-500 text-center text-xs font-semibold uppercase tracking-[0.14em] cursor-not-allowed">Retailer link unavailable</button>`}
-              <button onclick="toggleProductWishlist('${p.id}', event); openProductModal('${p.id}');" class="px-5 py-3.5 rounded-full border border-obsidian text-xs font-semibold uppercase tracking-[0.12em] hover:bg-beige-light transition">
-                ${saved ? 'Saved' : 'Save'}
-              </button>
-            </div>
-            ${similar.length ? `
-              <div class="mt-6 pt-5 border-t border-borderlight">
-                <p class="text-[10px] uppercase tracking-[0.18em] text-muted mb-3">Similar Picks</p>
-                <div class="grid grid-cols-3 gap-2.5">
-                  ${similar.map(s => `
-                    <button onclick="openProductModal('${s.id}')" class="text-left group">
-                      <div class="aspect-[3/4] rounded-xl overflow-hidden bg-beige-light">
-                        ${imgTag(s.image, s.name, 'w-full h-full object-cover group-hover:scale-105 transition')}
-                      </div>
-                      <p class="text-[10px] font-medium truncate mt-1">${s.name}</p>
-                      <p class="text-[10px] text-muted">${formatINR(s.price)}</p>
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-      `;
-      document.getElementById('product-modal').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeProductModal() {
-      document.getElementById('product-modal').classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-
-    // ---------- FILTER PAGE ----------
-    function openFilterPage(context) {
-      state.filterContext = context;
-      navigateTo('filters');
-    }
-
-    function renderFiltersPage() {
-      const isLooks = state.filterContext === 'looks';
-      const lf = state.lookFilters;
-      const tf = state.trendingFilters;
-      const categories = ['All', 'Clothing', 'Footwear', 'Accessories'];
-      const styles = ['All', 'Streetwear', 'Old Money', 'Minimalist', 'Korean', 'Casual', 'Smart Casual'];
-
-      if (isLooks) {
-        return `
-          <div class="view-enter max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-            <button onclick="navigateTo('looks')" class="text-xs font-semibold uppercase tracking-[0.14em] text-muted hover:text-obsidian mb-6 inline-flex items-center gap-2">← Back to Shop the Look</button>
-            <h1 class="font-serif text-3xl sm:text-4xl font-semibold mb-6">Filter Outfits</h1>
-            <div class="bg-white rounded-3xl border border-borderlight p-6 space-y-5">
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Search</label>
-                <input type="text" value="${lf.search}" oninput="state.lookFilters.search=this.value" placeholder="Streetwear, Old Money, Mumbai..." class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Style</label>
-                <select onchange="state.lookStyleFilter=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                  ${['All', 'Streetwear', 'Old Money', 'Korean', 'Casual'].map(s => `<option value="${s}" ${state.lookStyleFilter === s ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Sort By</label>
-                <select onchange="state.lookFilters.sort=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                  <option value="default" ${lf.sort === 'default' ? 'selected' : ''}>Featured</option>
-                  <option value="low" ${lf.sort === 'low' ? 'selected' : ''}>Total Price: Low to High</option>
-                  <option value="high" ${lf.sort === 'high' ? 'selected' : ''}>Total Price: High to Low</option>
-                  <option value="pieces" ${lf.sort === 'pieces' ? 'selected' : ''}>Most Pieces</option>
-                </select>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs mb-1.5">
-                  <span class="uppercase tracking-[0.12em] text-muted font-semibold">Max Outfit Budget</span>
-                  <span id="look-budget-val" class="font-bold">${formatINR(lf.maxPrice)}</span>
-                </div>
-                <input type="range" min="3000" max="20000" step="500" value="${lf.maxPrice}" oninput="state.lookFilters.maxPrice=Number(this.value); document.getElementById('look-budget-val').textContent=formatINR(this.value);" class="w-full accent-obsidian" />
-              </div>
-              <div class="flex gap-3 pt-2">
-                <button onclick="navigateTo('looks')" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em]">Apply Filters</button>
-                <button onclick="state.lookStyleFilter='All'; state.lookFilters={ search:'', maxPrice:20000, sort:'default' }; navigateTo('looks');" class="px-6 py-3.5 rounded-full border border-obsidian text-xs font-semibold uppercase tracking-[0.12em]">Reset</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="view-enter max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-          <button onclick="navigateTo('trending')" class="text-xs font-semibold uppercase tracking-[0.14em] text-muted hover:text-obsidian mb-6 inline-flex items-center gap-2">← Back to Trending Now</button>
-          <h1 class="font-serif text-3xl sm:text-4xl font-semibold mb-6">Filter Trending</h1>
-          <div class="bg-white rounded-3xl border border-borderlight p-6 space-y-5">
-            <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Search</label>
-              <input type="text" value="${tf.search}" oninput="state.trendingFilters.search=this.value" placeholder="Search brand, item, color..." class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none focus:ring-1 focus:ring-obsidian" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Category</label>
-                <select onchange="state.trendingFilters.category=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                  ${categories.map(c => `<option value="${c}" ${tf.category === c ? 'selected' : ''}>${c}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Style</label>
-                <select onchange="state.trendingFilters.style=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                  ${styles.map(s => `<option value="${s}" ${tf.style === s ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5">Sort By</label>
-              <select onchange="state.trendingFilters.sort=this.value" class="w-full px-4 py-3 rounded-xl bg-beige-light text-sm outline-none">
-                <option value="default" ${tf.sort === 'default' ? 'selected' : ''}>Featured</option>
-                <option value="low" ${tf.sort === 'low' ? 'selected' : ''}>Price: Low to High</option>
-                <option value="high" ${tf.sort === 'high' ? 'selected' : ''}>Price: High to Low</option>
-                <option value="new" ${tf.sort === 'new' ? 'selected' : ''}>Newest Arrivals</option>
-              </select>
-            </div>
-            <div>
-              <div class="flex justify-between text-xs mb-1.5">
-                <span class="uppercase tracking-[0.12em] text-muted font-semibold">Max Price</span>
-                <span id="trending-price-val" class="font-bold">${formatINR(tf.maxPrice)}</span>
-              </div>
-              <input type="range" min="700" max="10000" step="200" value="${tf.maxPrice}" oninput="state.trendingFilters.maxPrice=Number(this.value); document.getElementById('trending-price-val').textContent=formatINR(this.value);" class="w-full accent-obsidian" />
-            </div>
-            <div class="flex gap-3 pt-2">
-              <button onclick="navigateTo('trending')" class="flex-1 py-3.5 rounded-full bg-obsidian text-white text-xs font-semibold uppercase tracking-[0.14em]">Apply Filters</button>
-              <button onclick="state.trendingFilters={ search:'', category:'All', style:'All', maxPrice:10000, sort:'default' }; navigateTo('trending');" class="px-6 py-3.5 rounded-full border border-obsidian text-xs font-semibold uppercase tracking-[0.12em]">Reset</button>
-            </div>
-          </div>
-        </div>
-      `;
+          <section class="mb-12">
+            <div class="flex items-end justify-between gap-4 mb-5"><div><p class="text-[10px] uppercase tracking-[0.2em] text-muted mb-1">WEARLO EDIT</p><h2 class="font-serif text-2xl sm:text-3xl font-semibold">Curated Looks</h2></div><span class="text-xs text-muted">${filtered.length} outfits</span></div>
+            ${filtered.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">${filtered.map(card).join('')}</div>` : '<p class="text-sm text-muted py-8">No curated outfits match these filters.</p>'}
+          </section>
+          <section>
+            <div class="flex items-end justify-between gap-4 mb-5"><div><p class="text-[10px] uppercase tracking-[0.2em] text-muted mb-1">COMMUNITY STYLE</p><h2 class="font-serif text-2xl sm:text-3xl font-semibold">Creator Looks</h2><p class="text-sm text-muted mt-1">Real outfit inspiration from approved WEARLO creators.</p></div><span class="text-xs text-muted">${creatorFiltered.length} looks</span></div>
+            ${creatorFiltered.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">${creatorFiltered.map(card).join('')}</div>` : '<div class="rounded-2xl border border-borderlight bg-white px-5 py-8 text-center"><p class="font-serif text-xl">Creator looks are coming soon.</p><p class="text-xs text-muted mt-2">Approved creator outfits will appear here.</p></div>'}
+          </section>
+        </div>`;
     }
 
     // ---------- VIEW: SHOP THE LOOK DETAIL ----------
     function renderLookDetail() {
-      const look = LOOKS.find(l => l.id === state.selectedLookId) || LOOKS[0];
+      const look = LOOKS.find(l => l.id === state.selectedLookId) || CREATOR_LOOKS.find(l => l.id === state.selectedLookId) || LOOKS[0];
       const selectedItems = look.items.map(i => ({ ...i, product: PRODUCTS.find(p => p.id === i.productId) })).filter(i => i.product);
       const totalSelected = selectedItems.reduce((sum, i) => sum + i.product.price, 0);
       const activeProduct = PRODUCTS.find(p => p.id === state.activeHotspotId) || selectedItems[0]?.product;
@@ -1786,7 +1523,7 @@
     let lastError = null;
     for (let attempt = 1; attempt <= WEARLO_SYNC_RETRIES; attempt++) {
       try {
-        let rows; try { const live = await fetch('/api/products', { cache: 'no-store' }); if (!live.ok) throw new Error('Live API unavailable'); const payload = await live.json(); if (!Array.isArray(payload.products)) throw new Error('Invalid live catalogue'); rows = payload.products; if (Array.isArray(payload.looks) && payload.looks.length) LOOKS.splice(0, LOOKS.length, ...payload.looks); if (payload.showroom && typeof payload.showroom === 'object') Object.assign(SHOWROOM_CONFIG, payload.showroom); } catch (apiError) { console.warn('WEARLO live storage unavailable; trying original Sheet:', apiError); rows = await fetchSheetRows(); }
+        let rows; try { const live = await fetch('/api/products', { cache: 'no-store' }); if (!live.ok) throw new Error('Live API unavailable'); const payload = await live.json(); if (!Array.isArray(payload.products)) throw new Error('Invalid live catalogue'); rows = payload.products; if (Array.isArray(payload.looks) && payload.looks.length) LOOKS.splice(0, LOOKS.length, ...payload.looks); if (Array.isArray(payload.creatorLooks)) CREATOR_LOOKS.splice(0, CREATOR_LOOKS.length, ...payload.creatorLooks); if (payload.showroom && typeof payload.showroom === 'object') Object.assign(SHOWROOM_CONFIG, payload.showroom); } catch (apiError) { console.warn('WEARLO live storage unavailable; trying original Sheet:', apiError); rows = await fetchSheetRows(); }
         const products = [];
         const seen = new Set();
         rows.forEach((row, index) => {
