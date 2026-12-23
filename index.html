@@ -956,9 +956,10 @@
     // ---------- VIEW: SHOP THE LOOK DETAIL ----------
     function renderLookDetail() {
       const look = LOOKS.find(l => l.id === state.selectedLookId) || CREATOR_LOOKS.find(l => l.id === state.selectedLookId) || LOOKS[0];
-      const selectedItems = look.items.map(i => ({ ...i, product: PRODUCTS.find(p => p.id === i.productId) })).filter(i => i.product);
-      const totalSelected = selectedItems.reduce((sum, i) => sum + i.product.price, 0);
-      const activeProduct = PRODUCTS.find(p => p.id === state.activeHotspotId) || selectedItems[0]?.product;
+      const selectedItems = look.items.map(i => ({ ...i, product: PRODUCTS.find(p => p.id === i.productId) })).filter(i => i.product).map(i => ({ ...i, displayPrice: Number.isFinite(Number(i.price)) && i.price !== '' && i.price != null ? Number(i.price) : i.product.price }));
+      const totalSelected = selectedItems.reduce((sum, i) => sum + i.displayPrice, 0);
+      const activeItem = selectedItems.find(i => i.product.id === state.activeHotspotId) || selectedItems[0];
+      const activeProduct = activeItem?.product;
       const isLookSaved = state.wishlistLooks.includes(look.id);
 
       return `
@@ -993,7 +994,7 @@
                   <div class="min-w-0">
                     <p class="text-[10px] uppercase tracking-wider text-muted">${activeProduct.brand} • Highlighted</p>
                     <p class="text-sm font-semibold truncate">${activeProduct.name}</p>
-                    <p class="text-sm font-bold mt-0.5">${formatINR(activeProduct.price)}</p>
+                    <p class="text-sm font-bold mt-0.5">${formatINR(activeItem?.displayPrice ?? activeProduct.price)}</p>
                   </div>
                 </div>
               ` : ''}
@@ -1007,7 +1008,7 @@
                         <div class="w-12 h-14 rounded-xl overflow-hidden shrink-0 bg-white">${imgTag(i.product.image, i.product.name, 'w-full h-full object-cover')}</div>
                         <div class="min-w-0">
                           <p class="text-xs font-semibold text-obsidian truncate">${i.product.name}</p>
-                          <p class="text-[11px] text-muted mt-0.5">${i.product.brand} • <span class="font-semibold text-obsidian">${formatINR(i.product.price)}</span></p>
+                          <p class="text-[11px] text-muted mt-0.5">${i.product.brand} • <span class="font-semibold text-obsidian">${formatINR(i.displayPrice)}</span></p>
                         </div>
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
@@ -1025,8 +1026,8 @@
                 }).join('')}
                 ${selectedItems.length ? `
                   <div class="pt-3 flex items-center justify-between">
-                    <span class="text-xs uppercase tracking-[0.14em] text-muted">Estimated Total</span>
-                    <span class="text-xl font-bold">${formatINR(totalSelected)}</span>
+                    <span class="text-xs uppercase tracking-[0.14em] text-muted">${look.bundlePrice != null ? 'Full Outfit Price' : 'Estimated Total'}</span>
+                    <span class="text-xl font-bold">${formatINR(look.bundlePrice != null ? Number(look.bundlePrice) : totalSelected)}</span>
                   </div>
                 ` : `
                   <p class="text-xs leading-6 text-muted border-t border-borderlight pt-3">Products for this outfit are not connected yet. Add matching Product IDs (for example, p1 or p2) in the Google Sheet to link them.</p>
