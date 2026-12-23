@@ -132,7 +132,8 @@
       <nav class="hidden lg:flex items-center gap-7 text-xs font-medium uppercase tracking-[0.14em] text-muted">
         <button data-nav="home" onclick="navigateTo('home')" class="nav-link hover:text-obsidian transition py-1">Home</button>
         <button data-nav="explore" onclick="navigateTo('explore')" class="nav-link hover:text-obsidian transition py-1">Explore</button>
-        <button data-nav="looks" onclick="navigateTo('looks')" class="nav-link hover:text-obsidian transition py-1">Shop the Look</button>\n        <button data-nav="softLook" onclick="navigateTo('softLook')" class="nav-link hover:text-obsidian transition py-1">Soft Look</button>
+        <button data-nav="looks" onclick="navigateTo('looks')" class="nav-link hover:text-obsidian transition py-1">Shop the Look</button>
+        <button data-nav="softLook" onclick="navigateTo('softLook')" class="nav-link hover:text-obsidian transition py-1">Soft Look</button>
         <button data-nav="categories" onclick="navigateTo('categories')" class="nav-link hover:text-obsidian transition py-1">Categories</button>
         <button data-nav="brands" onclick="navigateTo('brands')" class="nav-link hover:text-obsidian transition py-1">Brands</button>
         <button data-nav="showroom" onclick="navigateTo('showroom')" class="nav-link hover:text-obsidian transition py-1 flex items-center gap-1.5">
@@ -300,7 +301,8 @@
     
 
     // ---------- SHOP THE LOOK: 4 Curated Outfits ----------
-    let SOFT_LOOKS = [];\n    let LOOKS = [
+    let SOFT_LOOKS = [];
+    let LOOKS = [
       {
         id: 'l1',
         title: 'Mumbai Streetwear',
@@ -1383,7 +1385,8 @@
         ${items.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">${items.map(x=>`<article class="bg-white rounded-2xl overflow-hidden border border-borderlight"><div class="aspect-[3/4] bg-beige-light"><img src="${escapeHTML(x.image)}" alt="${escapeHTML(x.name)}" loading="lazy" class="w-full h-full object-cover"></div><div class="p-3 sm:p-4"><p class="text-[10px] uppercase tracking-wider text-muted">${escapeHTML(x.brand||x.category||'Soft Look')}</p><h3 class="text-sm font-medium mt-1 line-clamp-2">${escapeHTML(x.name)}</h3><p class="font-semibold text-sm mt-2">${formatINR(x.price)}</p>${x.url?`<a href="${escapeHTML(x.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex mt-3 px-4 py-2 rounded-full bg-obsidian text-white text-[10px] uppercase tracking-wider">View product ↗</a>`:''}</div></article>`).join('')}</div>` : `<div class="text-center py-20 bg-white rounded-3xl border border-borderlight"><p class="font-serif text-2xl">The Soft Edit is being curated.</p><p class="text-sm text-muted mt-2">New pieces will appear here soon.</p></div>`}
       </section>`;
     }
-\n    // ---------- MAIN RENDER ----------
+
+    // ---------- MAIN RENDER ----------
     function renderApp() {
       const root = document.getElementById('app-root');
       switch (state.view) {
