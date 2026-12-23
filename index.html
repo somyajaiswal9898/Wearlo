@@ -133,13 +133,8 @@
         <button data-nav="home" onclick="navigateTo('home')" class="nav-link hover:text-obsidian transition py-1">Home</button>
         <button data-nav="explore" onclick="navigateTo('explore')" class="nav-link hover:text-obsidian transition py-1">Explore</button>
         <button data-nav="looks" onclick="navigateTo('looks')" class="nav-link hover:text-obsidian transition py-1">Shop the Look</button>
-        <button data-nav="softLook" onclick="navigateTo('softLook')" class="nav-link hover:text-obsidian transition py-1">Soft Look</button>
         <button data-nav="categories" onclick="navigateTo('categories')" class="nav-link hover:text-obsidian transition py-1">Categories</button>
         <button data-nav="brands" onclick="navigateTo('brands')" class="nav-link hover:text-obsidian transition py-1">Brands</button>
-        <button data-nav="showroom" onclick="navigateTo('showroom')" class="nav-link hover:text-obsidian transition py-1 flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-          3D Showroom
-        </button>
         <button data-nav="creators" onclick="navigateTo('creators')" class="nav-link hover:text-obsidian transition py-1">Creators</button>
         <button data-nav="contact" onclick="navigateTo('contact')" class="nav-link hover:text-obsidian transition py-1">Contact Us</button>
       </nav>
@@ -165,12 +160,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-start sm:justify-center gap-6 sm:gap-10 overflow-x-auto no-scrollbar h-11 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
         <button data-nav="home" onclick="navigateTo('home')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Home</button>
         <button data-nav="looks" onclick="navigateTo('looks')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Shop the Look</button>
-        <button data-nav="softLook" onclick="navigateTo('softLook')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Soft Look</button>
         <button data-nav="trending" onclick="navigateTo('trending')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center">Trending Now</button>
-        <button data-nav="showroom" onclick="navigateTo('showroom')" class="nav-link whitespace-nowrap hover:text-obsidian transition h-full flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-          3D Showroom
-        </button>
       </div>
     </div>
 
@@ -211,9 +201,6 @@
           <button onclick="navigateTo('looks'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Shop the Look</button>
           <button onclick="navigateTo('categories'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Categories</button>
           <button onclick="navigateTo('brands'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Brands</button>
-          <button onclick="navigateTo('showroom'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition flex items-center justify-between">
-            <span>3D Showroom</span>
-          </button>
           <button onclick="navigateTo('creators'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Creators</button>
           <button onclick="navigateTo('contact'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Contact Us</button>
           <button onclick="navigateTo('wishlist'); toggleMobileDrawer(false);" class="text-left py-3 px-3 rounded-xl font-medium text-sm hover:bg-beige-light transition">Wishlist</button>
@@ -247,7 +234,6 @@
             <li><button onclick="navigateTo('looks')" class="hover:text-white transition">Shop the Look</button></li>
             <li><button onclick="navigateTo('categories')" class="hover:text-white transition">Categories</button></li>
             <li><button onclick="navigateTo('brands')" class="hover:text-white transition">Brand Directory</button></li>
-            <li><button onclick="navigateTo('showroom')" class="hover:text-white transition">3D Showroom</button></li>
             <li><button onclick="navigateTo('contact')" class="hover:text-white transition">Contact Us</button></li>
           </ul>
         </div>
@@ -724,25 +710,6 @@
                 ${BRANDS.slice(0, 6).map(b => `
                   <button onclick="navigateTo('explore', { brand: '${b.name}', category: 'All', style: 'All' })" class="font-serif text-xl sm:text-2xl text-neutral-400 hover:text-obsidian transition">${b.name}</button>
                 `).join('')}
-              </div>
-            </div>
-          </section>
-
-          <!-- 3D Showroom Teaser Banner -->
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
-            <div class="relative rounded-3xl bg-obsidian text-white overflow-hidden px-6 py-14 sm:px-14 sm:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-              <div class="max-w-xl relative z-10">
-                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-beige text-[10px] font-semibold uppercase tracking-[0.2em] mb-4">WEARLO EDIT</span>
-                <h2 class="font-serif text-3xl sm:text-5xl font-semibold leading-tight">Step Into the Digital Showroom.</h2>
-                <p class="text-sm text-neutral-300 mt-4 leading-relaxed">
-                  Browse garments on an interactive virtual rack with CSS 3D perspective &amp; tilt inspection. Swipe through curated pieces and jump directly to retailer details.
-                </p>
-                <button onclick="navigateTo('showroom')" class="mt-7 px-7 py-3.5 rounded-full bg-beige text-obsidian text-xs font-semibold uppercase tracking-[0.14em] hover:bg-white transition">
-                  Enter 3D Showroom
-                </button>
-              </div>
-              <div class="w-full lg:w-80 aspect-[4/3] rounded-2xl overflow-hidden border border-white/15 relative z-10">
-                ${imgTag('https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=900&q=80', 'Virtual Showroom', 'w-full h-full object-cover')}
               </div>
             </div>
           </section>
@@ -1392,13 +1359,11 @@
       switch (state.view) {
         case 'explore': root.innerHTML = renderExplore(); break;
         case 'looks': root.innerHTML = renderLooks(); break;
-        case 'softLook': root.innerHTML = renderSoftLook(); break;
         case 'trending': root.innerHTML = renderTrending(); break;
         case 'filters': root.innerHTML = renderFiltersPage(); break;
         case 'lookDetail': root.innerHTML = renderLookDetail(); break;
         case 'categories': root.innerHTML = renderCategories(); break;
         case 'brands': root.innerHTML = renderBrands(); break;
-        case 'showroom': root.innerHTML = renderShowroom(); break;
         case 'contact': root.innerHTML = renderContact(); break;
         case 'creators': root.innerHTML = ''; renderCreators(); break;
         case 'wishlist': root.innerHTML = renderWishlist(); break;
