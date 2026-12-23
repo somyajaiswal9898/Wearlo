@@ -132,7 +132,7 @@
       <nav class="hidden lg:flex items-center gap-7 text-xs font-medium uppercase tracking-[0.14em] text-muted">
         <button data-nav="home" onclick="navigateTo('home')" class="nav-link hover:text-obsidian transition py-1">Home</button>
         <button data-nav="explore" onclick="navigateTo('explore')" class="nav-link hover:text-obsidian transition py-1">Explore</button>
-        <button data-nav="looks" onclick="navigateTo('looks')" class="nav-link hover:text-obsidian transition py-1">Shop the Look</button>
+        <button data-nav="looks" onclick="navigateTo('looks')" class="nav-link hover:text-obsidian transition py-1">Shop the Look</button>\n        <button data-nav="softLook" onclick="navigateTo('softLook')" class="nav-link hover:text-obsidian transition py-1">Soft Look</button>
         <button data-nav="categories" onclick="navigateTo('categories')" class="nav-link hover:text-obsidian transition py-1">Categories</button>
         <button data-nav="brands" onclick="navigateTo('brands')" class="nav-link hover:text-obsidian transition py-1">Brands</button>
         <button data-nav="showroom" onclick="navigateTo('showroom')" class="nav-link hover:text-obsidian transition py-1 flex items-center gap-1.5">
@@ -299,7 +299,7 @@
     
 
     // ---------- SHOP THE LOOK: 4 Curated Outfits ----------
-    let LOOKS = [
+    let SOFT_LOOKS = [];\n    let LOOKS = [
       {
         id: 'l1',
         title: 'Mumbai Streetwear',
@@ -1374,12 +1374,20 @@
       catch(e){msg.textContent=e.message;} finally {btn.disabled=false;btn.textContent='Submit application';}
     }
 
-    // ---------- MAIN RENDER ----------
+
+    function renderSoftLook() {
+      const items = SOFT_LOOKS || [];
+      return `<section class="view-enter max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div class="text-center max-w-2xl mx-auto mb-10"><p class="text-[11px] uppercase tracking-[0.22em] text-muted mb-2">THE SOFT EDIT</p><h1 class="font-serif text-4xl sm:text-5xl font-semibold">Soft Look</h1><p class="text-sm text-muted mt-3">A focused edit of understated pieces, curated separately from the main catalogue.</p></div>
+        ${items.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">${items.map(x=>`<article class="bg-white rounded-2xl overflow-hidden border border-borderlight"><div class="aspect-[3/4] bg-beige-light"><img src="${escapeHTML(x.image)}" alt="${escapeHTML(x.name)}" loading="lazy" class="w-full h-full object-cover"></div><div class="p-3 sm:p-4"><p class="text-[10px] uppercase tracking-wider text-muted">${escapeHTML(x.brand||x.category||'Soft Look')}</p><h3 class="text-sm font-medium mt-1 line-clamp-2">${escapeHTML(x.name)}</h3><p class="font-semibold text-sm mt-2">${formatINR(x.price)}</p>${x.url?`<a href="${escapeHTML(x.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex mt-3 px-4 py-2 rounded-full bg-obsidian text-white text-[10px] uppercase tracking-wider">View product ↗</a>`:''}</div></article>`).join('')}</div>` : `<div class="text-center py-20 bg-white rounded-3xl border border-borderlight"><p class="font-serif text-2xl">The Soft Edit is being curated.</p><p class="text-sm text-muted mt-2">New pieces will appear here soon.</p></div>`}
+      </section>`;
+    }
+\n    // ---------- MAIN RENDER ----------
     function renderApp() {
       const root = document.getElementById('app-root');
       switch (state.view) {
         case 'explore': root.innerHTML = renderExplore(); break;
-        case 'looks': root.innerHTML = renderLooks(); break;
+        case 'looks': root.innerHTML = renderLooks(); break;\n        case 'softLook': root.innerHTML = renderSoftLook(); break;
         case 'trending': root.innerHTML = renderTrending(); break;
         case 'filters': root.innerHTML = renderFiltersPage(); break;
         case 'lookDetail': root.innerHTML = renderLookDetail(); break;
@@ -1524,7 +1532,7 @@
     let lastError = null;
     for (let attempt = 1; attempt <= WEARLO_SYNC_RETRIES; attempt++) {
       try {
-        let rows; try { const live = await fetch('/api/products', { cache: 'no-store' }); if (!live.ok) throw new Error('Live API unavailable'); const payload = await live.json(); if (!Array.isArray(payload.products)) throw new Error('Invalid live catalogue'); rows = payload.products; if (Array.isArray(payload.looks) && payload.looks.length) LOOKS.splice(0, LOOKS.length, ...payload.looks); if (Array.isArray(payload.creatorLooks)) CREATOR_LOOKS.splice(0, CREATOR_LOOKS.length, ...payload.creatorLooks); if (payload.showroom && typeof payload.showroom === 'object') Object.assign(SHOWROOM_CONFIG, payload.showroom); } catch (apiError) { console.warn('WEARLO live storage unavailable; trying original Sheet:', apiError); rows = await fetchSheetRows(); }
+        let rows; try { const live = await fetch('/api/products', { cache: 'no-store' }); if (!live.ok) throw new Error('Live API unavailable'); const payload = await live.json(); if (!Array.isArray(payload.products)) throw new Error('Invalid live catalogue'); rows = payload.products; if (Array.isArray(payload.looks) && payload.looks.length) LOOKS.splice(0, LOOKS.length, ...payload.looks); if (Array.isArray(payload.softLooks)) SOFT_LOOKS.splice(0, SOFT_LOOKS.length, ...payload.softLooks); if (Array.isArray(payload.creatorLooks)) CREATOR_LOOKS.splice(0, CREATOR_LOOKS.length, ...payload.creatorLooks); if (payload.showroom && typeof payload.showroom === 'object') Object.assign(SHOWROOM_CONFIG, payload.showroom); } catch (apiError) { console.warn('WEARLO live storage unavailable; trying original Sheet:', apiError); rows = await fetchSheetRows(); }
         const products = [];
         const seen = new Set();
         rows.forEach((row, index) => {
